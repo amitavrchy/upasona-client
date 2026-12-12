@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Retries navigations when the connection returns; powers useOffline() in the offline banner.
+    useOffline: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

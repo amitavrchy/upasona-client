@@ -6,7 +6,10 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { api, ApiError, configureApi } from '@/lib/api';
 import { hasSessionFlag } from '@/lib/auth';
 import { isLocale, LOCALE_KEY } from '@/lib/i18n';
+import { del } from 'idb-keyval';
+import { PERSIST_KEY } from '@/lib/persist';
 import { setLocale } from './locale-provider';
+import { clearCachedPages } from './sw-register';
 
 export type Me = {
   id: string;
@@ -73,6 +76,9 @@ export function useSignOut() {
     async (all = false) => {
       await fetch(`/api/auth/logout${all ? '?all=1' : ''}`, { method: 'POST' }).catch(() => undefined);
       qc.clear();
+      // Nothing from this account stays on the device.
+      await del(PERSIST_KEY).catch(() => undefined);
+      clearCachedPages();
       notifySessionChanged();
       router.replace('/');
     },

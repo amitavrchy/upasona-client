@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: { default: 'উপাসনা · Upasona', template: '%s · উপাসনা' },
   description: 'প্রতিদিনের সাধনা, যত্নে রাখা। Daily upasona, pranayam, Gita, Sanskrit and panjika.',
   applicationName: 'Upasona',
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'উপাসনা', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { AppShell } from './app-shell';
+import { OfflineBanner } from './connectivity';
 import { useSession } from './session';
 
 export type InboxItem = { id: string; category: string; title: string; body: string; openedAt: string | null; createdAt: string };
@@ -15,5 +16,9 @@ export function ShellFrame({ children }: { children: ReactNode }) {
   const { signedIn } = useSession();
   const inbox = useQuery({ queryKey: INBOX_KEY, queryFn: () => api<InboxItem[]>('/notifications/inbox'), enabled: signedIn, refetchInterval: 5 * 60_000 });
   const unread = signedIn ? (inbox.data ?? []).filter((n) => !n.openedAt).length : 0;
-  return <AppShell unread={unread}>{children}</AppShell>;
+  return (
+    <AppShell unread={unread} banner={<OfflineBanner />}>
+      {children}
+    </AppShell>
+  );
 }
