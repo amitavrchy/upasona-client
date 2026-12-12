@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
+import { DisplaySync } from './display-prefs';
 import { LocaleSync } from './locale-provider';
 
 function makeClient() {
@@ -24,6 +25,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <LocaleSync />
+      <DisplaySync />
       {children}
     </QueryClientProvider>
   );
