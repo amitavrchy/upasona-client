@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
 import { DisplaySync } from './display-prefs';
 import { LocaleSync } from './locale-provider';
+import { SessionSync } from './session';
 
 function makeClient() {
   return new QueryClient({
@@ -26,6 +27,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <LocaleSync />
       <DisplaySync />
+      <SessionSync />
       {children}
     </QueryClientProvider>
   );

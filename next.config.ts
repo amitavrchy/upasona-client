@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image.
   output: "standalone",
+  // The floating dev badge covers the bottom navigation on phones.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

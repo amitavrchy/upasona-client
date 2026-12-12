@@ -1,0 +1,110 @@
+'use client';
+
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { api, ApiError, configureApi } from '@/lib/api';
+import { hasSessionFlag } from '@/lib/auth';
+import { isLocale, LOCALE_KEY } from '@/lib/i18n';
+import { setLocale } from './locale-provider';
+
+export type Me = {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  name: string | null;
+  role: string;
+  avatarUrl?: string | null;
+  locale: string | null;
+  timezone: string | null;
+  regionId: string | null;
+  tradition: string | null;
+  fontScale: number | null;
+  theme: 'system' | 'light' | 'dark' | null;
+  analyticsConsent: boolean | null;
+  createdAt: string;
+};
+
+const EVENT = 'upasona-session';
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(EVENT, onChange);
+  window.addEventListener('focus', onChange);
+  document.addEventListener('visibilitychange', onChange);
+  return () => {
+    window.removeEventListener(EVENT, onChange);
+    window.removeEventListener('focus', onChange);
+    document.removeEventListener('visibilitychange', onChange);
+  };
+}
+
+/** Call after signing in or out so every component re-reads the session flag. */
+export function notifySessionChanged() {
+  window.dispatchEvent(new Event(EVENT));
+}
+
+const useSessionFlag = () => useSyncExternalStore(subscribe, () => hasSessionFlag(document.cookie), () => false);
+
+export const ME_KEY = ['me'] as const;
+
+/** Who is signed in. Guests get `signedIn: false` and can still use public content. */
+export function useSession() {
+  const flag = useSessionFlag();
+  const me = useQuery({
+    queryKey: ME_KEY,
+    queryFn: () => api<Me>('/me'),
+    enabled: flag,
+    staleTime: 5 * 60_000,
+  });
+  const authFailed = me.error instanceof ApiError && me.error.isAuth;
+  return {
+    signedIn: flag && !authFailed,
+    /** True until we know whether the stored session is still valid. */
+    checking: flag && me.isPending && !authFailed,
+    user: flag && !authFailed ? (me.data ?? null) : null,
+    error: authFailed ? null : me.error,
+  };
+}
+
+export function useSignOut() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  return useCallback(
+    async (all = false) => {
+      await fetch(`/api/auth/logout${all ? '?all=1' : ''}`, { method: 'POST' }).catch(() => undefined);
+      qc.clear();
+      notifySessionChanged();
+      router.replace('/');
+    },
+    [qc, router],
+  );
+}
+
+/**
+ * Wires the API client to the session: when the BFF reports the session ended, drop account
+ * data. After sign-in, adopt the language saved on the profile if this device has no choice yet.
+ */
+export function SessionSync() {
+  const qc = useQueryClient();
+  const { user } = useSession();
+
+  useEffect(() => {
+    configureApi({
+      onSessionEnded: () => {
+        qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'public' });
+        notifySessionChanged();
+      },
+    });
+  }, [qc]);
+
+  useEffect(() => {
+    if (!user?.locale || !isLocale(user.locale)) return;
+    try {
+      if (!localStorage.getItem(LOCALE_KEY)) setLocale(user.locale);
+    } catch {
+      // Storage blocked: keep the current language.
+    }
+  }, [user?.locale]);
+
+  return null;
+}
