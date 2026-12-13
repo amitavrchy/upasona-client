@@ -7,7 +7,8 @@ export type KV = { get<T>(key: string): Promise<T | undefined>; set(key: string,
 const K = { outbox: 'outbox', batch: 'batch', cursor: 'cursor', mirror: 'mirror', rejected: 'rejected', last: 'lastSyncedAt' } as const;
 
 export type SyncStatus = { pending: number; syncing: boolean; lastSyncedAt: string | null; error: string | null };
-type Listener = (changedDomains: string[]) => void;
+/** `local`: an edit was queued on this device; `remote`: a pull brought server changes. */
+type Listener = (changedDomains: string[], source: 'local' | 'remote') => void;
 
 /** Domain → key column when rows have no `id` (scripture reads are keyed by verse). */
 const ID_FIELD: Record<string, string> = { scripture_reads: 'verseId', upasona_settings: 'userId' };
@@ -64,7 +65,7 @@ export class SyncEngine {
       return outbox.length;
     });
     this.setStatus({ pending });
-    for (const fn of this.listeners) fn([domain]);
+    for (const fn of this.listeners) fn([domain], 'local');
     return full;
   }
 
@@ -76,9 +77,23 @@ export class SyncEngine {
     return (await this.kv.get<Mirror>(K.mirror)) ?? {};
   }
 
-  /** Push everything queued, then pull. Concurrent calls share one run. */
+  private again = false;
+
+  /**
+   * Push everything queued, then pull. Calls during a run share it and schedule one more run,
+   * so an edit queued mid-run is still sent right away.
+   */
   sync(): Promise<void> {
-    this.running ??= this.run().finally(() => {
+    if (this.running) {
+      this.again = true;
+      return this.running;
+    }
+    this.running = (async () => {
+      do {
+        this.again = false;
+        await this.run();
+      } while (this.again);
+    })().finally(() => {
       this.running = null;
     });
     return this.running;
@@ -152,7 +167,7 @@ export class SyncEngine {
       await this.kv.set(K.cursor, res.serverTime);
       return changed;
     });
-    if (changed.length) for (const fn of this.listeners) fn(changed);
+    if (changed.length) for (const fn of this.listeners) fn(changed, 'remote');
     return changed;
   }
 

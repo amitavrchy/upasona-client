@@ -84,7 +84,8 @@ describe('SyncEngine', () => {
     expect(await engine.outbox()).toEqual([]);
     expect(engine.getStatus()).toMatchObject({ pending: 0, syncing: false, error: null });
     expect((await engine.mirror()).upasona_logs).toEqual({ l1: { id: 'l1', slot: 'morning' } });
-    expect(changed).toHaveBeenLastCalledWith(['upasona_logs']);
+    expect(changed).toHaveBeenNthCalledWith(1, ['upasona_logs'], 'local');
+    expect(changed).toHaveBeenLastCalledWith(['upasona_logs'], 'remote');
 
     await engine.sync();
     expect(calls[2]!.url).toContain('since=2026-12-13T00%3A00%3A00.000Z');
@@ -118,15 +119,45 @@ describe('SyncEngine', () => {
     expect(await engine.outbox()).toEqual([]);
   });
 
-  it('shares one run between concurrent calls and resets on sign-out', async () => {
+  it('coalesces concurrent calls into one follow-up run and resets on sign-out', async () => {
     const kv = memoryKV();
     const engine = new SyncEngine(kv);
-    await Promise.all([engine.sync(), engine.sync()]);
-    expect(calls.filter((c) => c.method === 'GET')).toHaveLength(1);
+    await Promise.all([engine.sync(), engine.sync(), engine.sync()]);
+    expect(calls.filter((c) => c.method === 'GET')).toHaveLength(2);
     await engine.enqueue('upasona_logs', { id: 'x' });
     await engine.reset();
     expect(kv.data.size).toBe(0);
     expect(engine.getStatus().pending).toBe(0);
+  });
+});
+
+describe('SyncEngine mid-run edits', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('pushes an edit queued while a run is in flight', async () => {
+    const posts: unknown[] = [];
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        if (init.method === 'POST') {
+          const changes = JSON.parse(String(init.body)).changes as Record<string, unknown[]>;
+          posts.push(changes);
+          return Response.json(Object.fromEntries(Object.keys(changes).map((d) => [d, { applied: 1, stale: [], rejected: [] }])));
+        }
+        await gate; // first pull hangs until the edit is queued
+        return Response.json({ serverTime: '2026-12-13T00:00:00.000Z', changes: {} });
+      }),
+    );
+    const engine = new SyncEngine(memoryKV());
+    const first = engine.sync();
+    await new Promise((r) => setTimeout(r, 0));
+    await engine.enqueue('upasona_logs', { id: 'late' });
+    const second = engine.sync();
+    release();
+    await Promise.all([first, second]);
+    expect(posts).toEqual([{ upasona_logs: [expect.objectContaining({ id: 'late' })] }]);
+    expect(await engine.outbox()).toEqual([]);
   });
 });
 

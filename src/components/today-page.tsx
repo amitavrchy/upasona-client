@@ -6,6 +6,10 @@ import { HUBS } from '@/lib/nav';
 import { Icon } from './icons';
 import { useFormat, useT } from './locale-provider';
 import { useSession } from './session';
+import { DailyMantraCard } from './daily/mantra-card';
+import { useStats } from './upasona/data';
+import { TodaySlots } from './upasona/today-slots';
+import { useHydrated } from './ui';
 
 const noop = () => () => undefined;
 
@@ -41,17 +45,43 @@ export function TodayPage() {
           </span>
         </div>
       ) : null}
-      <section className="grid-cards" aria-label={t('nav.practice')}>
-        {practice.map((p) => (
-          <Link key={p.href} href={p.href} className="card card-link tile">
-            <span className="hub-icon" aria-hidden="true">
-              <Icon name={p.icon} />
-            </span>
-            <span className="tile-label">{t(p.label)}</span>
-            <Icon name="chevron" size={18} className="muted" />
-          </Link>
-        ))}
-      </section>
+      <div className="stack-lg">
+        <section aria-labelledby="today-upasona-h" className="stack">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <h2 id="today-upasona-h" className="eyebrow">
+              {t('upasona.title')}
+            </h2>
+            <StreakChip />
+          </div>
+          <TodaySlots compact />
+        </section>
+        <DailyMantraCard />
+        <section className="grid-cards" aria-label={t('nav.practice')}>
+          {practice.map((p) => (
+            <Link key={p.href} href={p.href} className="card card-link tile">
+              <span className="hub-icon" aria-hidden="true">
+                <Icon name={p.icon} />
+              </span>
+              <span className="tile-label">{t(p.label)}</span>
+              <Icon name="chevron" size={18} className="muted" />
+            </Link>
+          ))}
+        </section>
+      </div>
     </div>
+  );
+}
+
+function StreakChip() {
+  const t = useT();
+  const f = useFormat();
+  const { signedIn } = useSession();
+  const q = useStats(signedIn);
+  const hydrated = useHydrated();
+  if (!hydrated || !q.data?.currentStreak) return null;
+  return (
+    <Link href="/upasona/history" className="chip chip-accent" style={{ textDecoration: 'none' }}>
+      {t('home.streak', { n: f.number(q.data.currentStreak) })}
+    </Link>
   );
 }

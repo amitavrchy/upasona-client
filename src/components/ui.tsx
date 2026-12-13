@@ -9,6 +9,17 @@ import { Icon } from './icons';
 import { useT } from './locale-provider';
 import { useSession } from './session';
 
+const noopSubscribe = () => () => undefined;
+
+/**
+ * False while React hydrates server HTML, true afterwards. Page segments can hydrate after the
+ * persisted query cache was restored, so anything that renders cached data must wait for this
+ * to match the server's loading state.
+ */
+export function useHydrated() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
 export function PageHeader({ title, subtitle, back, actions }: { title: ReactNode; subtitle?: ReactNode; back?: string; actions?: ReactNode }) {
   const t = useT();
   return (

@@ -37,8 +37,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!sync) return;
-    return sync.onChange((domains) => {
-      for (const root of new Set(domains.map(queryRootFor))) void qc.invalidateQueries({ queryKey: [root] });
+    return sync.onChange((domains, source) => {
+      // Local edits only refresh local views (screens update optimistically); server data
+      // is refetched once a pull confirms the change.
+      if (source === 'remote') for (const root of new Set(domains.map(queryRootFor))) void qc.invalidateQueries({ queryKey: [root] });
       void qc.invalidateQueries({ queryKey: ['sync-local'] });
     });
   }, [sync, qc]);
