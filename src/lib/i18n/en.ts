@@ -731,6 +731,11 @@ export const en = {
   'sanskrit.verifyLink': 'Verification page',
   'sanskrit.verifyTitle': 'Certificate verification',
   'sanskrit.withCertificate': 'Certificate on passing',
+  'daily.listen': 'Listen to the mantra',
+  'daily.prev': 'Previous day',
+  'daily.next': 'Next day',
+  'daily.copied': 'Copied',
+  'daily.empty': 'Nothing scheduled for this day.',
 } as const;
 
 export type MessageKey = keyof typeof en;

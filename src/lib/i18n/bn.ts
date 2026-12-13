@@ -733,4 +733,9 @@ export const bn: Messages = {
   'sanskrit.verifyLink': 'যাচাই পাতা',
   'sanskrit.verifyTitle': 'সনদ যাচাই',
   'sanskrit.withCertificate': 'উত্তীর্ণ হলে সনদ',
+  'daily.listen': 'মন্ত্রটি শুনুন',
+  'daily.prev': 'আগের দিন',
+  'daily.next': 'পরের দিন',
+  'daily.copied': 'কপি হয়েছে',
+  'daily.empty': 'এই দিনের জন্য কিছু নির্ধারিত নেই।',
 };

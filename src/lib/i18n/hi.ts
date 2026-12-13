@@ -733,4 +733,9 @@ export const hi: Messages = {
   'sanskrit.verifyLink': 'सत्यापन पृष्ठ',
   'sanskrit.verifyTitle': 'प्रमाणपत्र सत्यापन',
   'sanskrit.withCertificate': 'पास होने पर प्रमाणपत्र',
+  'daily.listen': 'मंत्र सुनें',
+  'daily.prev': 'पिछला दिन',
+  'daily.next': 'अगला दिन',
+  'daily.copied': 'कॉपी हो गया',
+  'daily.empty': 'इस दिन के लिए कुछ निर्धारित नहीं।',
 };

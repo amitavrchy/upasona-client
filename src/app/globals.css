@@ -385,3 +385,8 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 /* Tailwind emits a `list-item` display utility for this class name; keep our row layout. */
 .list-item { display: flex; }
+
+/* Daily mantra widget */
+.daily-widget { background: linear-gradient(160deg, var(--accent-soft), var(--surface) 70%); border-color: color-mix(in srgb, var(--accent) 25%, var(--line)); }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.daily-thought { border-top: 1px solid var(--line); padding-top: 8px; }
