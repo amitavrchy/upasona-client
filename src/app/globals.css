@@ -349,3 +349,19 @@ a { color: var(--accent); text-underline-offset: 3px; }
     .breath-pulse { animation: none; }
   }
 }
+
+@layer components {
+  .legend-swatch { display: inline-block; width: 14px; height: 4px; border-radius: 2px; }
+  .legend-dashed { background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 8px); }
+  .chart-tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 0.82rem; box-shadow: var(--shadow); white-space: nowrap; pointer-events: none; z-index: 2; }
+  .meter-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .meter-table th { text-align: left; font-weight: 600; width: 34%; padding-right: 10px; }
+  .meter-table td:last-child { width: 32%; padding-left: 10px; }
+  .limb-card { padding: 0; }
+  .limb-card > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; border-radius: var(--radius); }
+  .limb-card > summary::-webkit-details-marker { display: none; }
+  .limb-card > summary:focus-visible { outline: 2px solid var(--focus); }
+  .limb-card[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+  .limb-card > div { padding: 0 16px 16px; }
+  .limb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+}
