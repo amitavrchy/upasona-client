@@ -580,6 +580,13 @@ export const en = {
   'more.subtitle': 'Panjika, community and more',
   'more.family': 'Family',
   'more.settings': 'Settings',
+  'sync.title': 'Sync',
+  'sync.pending': '{n} changes waiting to sync',
+  'sync.upToDate': 'Everything is synced.',
+  'sync.last': 'Last synced {time}',
+  'sync.never': 'Not synced yet on this device.',
+  'sync.now': 'Sync now',
+  'sync.syncing': 'Syncing…',
 } as const;
 
 export type MessageKey = keyof typeof en;

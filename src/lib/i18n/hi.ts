@@ -582,4 +582,11 @@ export const hi: Messages = {
   'more.subtitle': 'पंचांग, समुदाय और भी बहुत कुछ',
   'more.family': 'परिवार',
   'more.settings': 'सेटिंग',
+  'sync.title': 'सिंक',
+  'sync.pending': '{n} बदलाव सिंक होने बाकी',
+  'sync.upToDate': 'सब कुछ सिंक हो गया है।',
+  'sync.last': 'पिछला सिंक {time}',
+  'sync.never': 'इस डिवाइस पर अभी सिंक नहीं हुआ।',
+  'sync.now': 'अभी सिंक करें',
+  'sync.syncing': 'सिंक हो रहा है…',
 };

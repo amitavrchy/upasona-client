@@ -582,4 +582,11 @@ export const bn: Messages = {
   'more.subtitle': 'পঞ্জিকা, সমাজ ও আরও',
   'more.family': 'পরিবার',
   'more.settings': 'সেটিংস',
+  'sync.title': 'সিঙ্ক',
+  'sync.pending': '{n}টি পরিবর্তন সিঙ্কের অপেক্ষায়',
+  'sync.upToDate': 'সব সিঙ্ক হয়ে গেছে।',
+  'sync.last': 'শেষ সিঙ্ক {time}',
+  'sync.never': 'এই ডিভাইসে এখনও সিঙ্ক হয়নি।',
+  'sync.now': 'এখনই সিঙ্ক করুন',
+  'sync.syncing': 'সিঙ্ক হচ্ছে…',
 };

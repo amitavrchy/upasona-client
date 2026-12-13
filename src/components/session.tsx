@@ -10,6 +10,7 @@ import { del } from 'idb-keyval';
 import { PERSIST_KEY } from '@/lib/persist';
 import { setLocale } from './locale-provider';
 import { clearCachedPages } from './sw-register';
+import { getSyncEngine } from './sync-provider';
 
 export type Me = {
   id: string;
@@ -74,6 +75,10 @@ export function useSignOut() {
   const router = useRouter();
   return useCallback(
     async (all = false) => {
+      // Send queued edits while the session still exists, then forget them on this device.
+      const sync = getSyncEngine();
+      await sync.sync().catch(() => undefined);
+      await sync.reset();
       await fetch(`/api/auth/logout${all ? '?all=1' : ''}`, { method: 'POST' }).catch(() => undefined);
       qc.clear();
       // Nothing from this account stays on the device.

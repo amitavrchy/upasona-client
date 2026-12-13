@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { LanguageChoice } from './language-select';
 import { useT } from './locale-provider';
 import { useSession, useSignOut } from './session';
+import { SyncStatusCard } from './sync-status';
 import { ThemeChoice } from './theme-toggle';
 import { PageHeader, RequireAuth } from './ui';
 
@@ -41,6 +42,7 @@ export function ProfilePage() {
               </button>
             </div>
           </section>
+          <SyncStatusCard />
         </RequireAuth>
       </div>
     </div>

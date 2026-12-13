@@ -11,6 +11,7 @@ import { DisplaySync } from './display-prefs';
 import { LocaleSync } from './locale-provider';
 import { SessionSync } from './session';
 import { ServiceWorkerRegister } from './sw-register';
+import { SyncProvider } from './sync-provider';
 
 function makeClient() {
   return new QueryClient({
@@ -47,7 +48,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <DisplaySync />
       <SessionSync />
       <ServiceWorkerRegister />
-      {children}
+      <SyncProvider>{children}</SyncProvider>
     </PersistQueryClientProvider>
   );
 }
