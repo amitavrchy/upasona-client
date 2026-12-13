@@ -405,3 +405,31 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .reader-canvas { display: flex; justify-content: center; overflow: auto; padding: 12px; background: var(--surface-3); min-height: 60vh; }
 .reader-canvas canvas { box-shadow: 0 2px 12px rgb(0 0 0 / 0.15); background: #fff; max-width: none; }
 .reader-night canvas { filter: invert(0.9) hue-rotate(180deg); }
+
+/* Panjika (F8) */
+.pj-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin: 0; }
+.pj-facts dt { font-size: 0.8rem; color: var(--muted); }
+.pj-facts dd { margin: 2px 0 0; }
+.pj-month { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pj-month th { font-size: 0.8rem; color: var(--muted); font-weight: 600; padding: 4px 0; }
+.pj-month td { padding: 2px; vertical-align: top; }
+.pj-cell { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.pj-cell:hover { background: var(--surface-2); }
+.pj-today { border-color: var(--accent); }
+.pj-today .pj-num { color: var(--accent); font-weight: 700; }
+.pj-selected { background: var(--accent-soft); }
+.pj-num { font-size: 0.95rem; }
+.pj-tithi { font-size: 0.65rem; color: var(--muted); line-height: 1.1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.pj-dots { display: flex; gap: 3px; min-height: 7px; }
+.pj-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.mk-ekadashi.pj-dot { background: #2e7d5b; }
+.mk-purnima.pj-dot { background: #c99a00; }
+.mk-amavasya.pj-dot { background: #5a5f7a; }
+.mk-festival.pj-dot { background: var(--accent); }
+.chip.mk-ekadashi { background: #e3f3ea; color: #1d5a40; }
+.chip.mk-purnima { background: #fdf1d6; color: #6e5200; }
+.chip.mk-amavasya { background: #e6e7ee; color: #3a3e55; }
+:root[data-theme='dark'] .chip.mk-ekadashi { background: #1f3a2e; color: #a9dfc4; }
+:root[data-theme='dark'] .chip.mk-purnima { background: #3d3214; color: #f1d58a; }
+:root[data-theme='dark'] .chip.mk-amavasya { background: #2a2c38; color: #c8cbdc; }
+@media (max-width: 480px) { .pj-tithi { display: none; } .pj-cell { min-height: 44px; } }
