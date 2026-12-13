@@ -390,3 +390,18 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .daily-widget { background: linear-gradient(160deg, var(--accent-soft), var(--surface) 70%); border-color: color-mix(in srgb, var(--accent) 25%, var(--line)); }
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .daily-thought { border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* Library */
+.chips-scroll { gap: 6px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; scrollbar-width: thin; }
+.chip-btn { border: 1px solid var(--line); cursor: pointer; white-space: nowrap; font: inherit; font-size: 0.85rem; min-height: 32px; }
+.book-card { display: flex; gap: 12px; align-items: flex-start; height: 100%; }
+.book-cover { flex: none; width: 56px; height: 76px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; overflow: hidden; }
+.book-cover img { width: 100%; height: 100%; object-fit: cover; }
+.reader-bar { position: sticky; top: 0; z-index: 5; gap: 8px; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.reader-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-tools { gap: 6px; padding: 8px 12px; flex-wrap: wrap; align-items: center; }
+.page-input { width: 3.5em; padding: 4px 6px; text-align: center; }
+.reader-panel { padding: 8px 12px; max-height: 40vh; overflow: auto; border-block: 1px solid var(--line); background: var(--surface-2); }
+.reader-canvas { display: flex; justify-content: center; overflow: auto; padding: 12px; background: var(--surface-3); min-height: 60vh; }
+.reader-canvas canvas { box-shadow: 0 2px 12px rgb(0 0 0 / 0.15); background: #fff; max-width: none; }
+.reader-night canvas { filter: invert(0.9) hue-rotate(180deg); }

@@ -736,6 +736,23 @@ export const en = {
   'daily.next': 'Next day',
   'daily.copied': 'Copied',
   'daily.empty': 'Nothing scheduled for this day.',
+  'library.subtitle': 'Books and texts to read online or download',
+  'library.search': 'Search books',
+  'library.all': 'All',
+  'library.empty': 'No books found.',
+  'library.recent': 'Recently read',
+  'library.download': 'Download PDF',
+  'library.bookmarks': 'Bookmarks',
+  'library.bookmarked': 'Bookmarked',
+  'library.noBookmarks': 'No bookmarks in this book yet.',
+  'library.signInBookmarks': 'Sign in to bookmark pages.',
+  'library.removeBookmark': 'Remove bookmark on page {n}',
+  'library.pageN': 'Page {n}',
+  'library.prevPage': 'Previous page',
+  'library.nextPage': 'Next page',
+  'library.tools': 'Reader controls',
+  'library.opening': 'Opening the book',
+  'common.loadMore': 'Load more',
 } as const;
 
 export type MessageKey = keyof typeof en;
