@@ -65,7 +65,7 @@ export function ForumHome() {
           <button type="button" className={`chip chip-btn${!category ? ' chip-accent' : ''}`} aria-pressed={!category} onClick={() => setCategory('')}>
             {t('common.all')}
           </button>
-          {cats.data?.map((c) => (
+          {(hydrated ? cats.data : undefined)?.map((c) => (
             <button key={c.id} type="button" className={`chip chip-btn${category === c.slug ? ' chip-accent' : ''}`} aria-pressed={category === c.slug} onClick={() => setCategory(c.slug)}>
               {pick(c.name, locale)} <span className="muted tiny">{f.number(c.posts)}</span>
             </button>

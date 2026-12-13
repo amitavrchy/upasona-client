@@ -104,7 +104,7 @@ export function VideosHome() {
       />
       <div className="stack">
         <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('videos.search')} aria-label={t('videos.search')} />
-        {cats.data?.length ? (
+        {hydrated && cats.data?.length ? (
           <div className="chips-scroll row" role="group" aria-label={t('videos.category')}>
             <button type="button" className={`chip chip-btn${!category ? ' chip-accent' : ''}`} aria-pressed={!category} onClick={() => setCategory('')}>
               {t('common.all')}

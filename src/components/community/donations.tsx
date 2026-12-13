@@ -75,7 +75,7 @@ export function DonateHome() {
               <Link href={`/donate/${c.slug}`} className="card stack" style={{ textDecoration: 'none', color: 'inherit' }}>
                 {c.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.coverUrl} alt="" className="temple-cover" style={{ maxHeight: 160 }} />
+                  <img src={c.coverUrl} alt="" loading="lazy" className="temple-cover" style={{ maxHeight: 160 }} />
                 ) : null}
                 <strong>{pick(c.title, locale)}</strong>
                 <span className="muted small">

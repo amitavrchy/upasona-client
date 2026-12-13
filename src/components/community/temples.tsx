@@ -38,7 +38,7 @@ function TempleRow({ temple }: { temple: Temple }) {
       <span className="hub-icon" aria-hidden="true">
         {temple.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={temple.coverUrl} alt="" width={40} height={40} style={{ borderRadius: 8, objectFit: 'cover' }} />
+          <img src={temple.coverUrl} alt="" loading="lazy" width={40} height={40} style={{ borderRadius: 8, objectFit: 'cover' }} />
         ) : (
           <Icon name="temple" />
         )}

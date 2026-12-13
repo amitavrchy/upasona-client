@@ -32,7 +32,7 @@ function PanditRow({ p }: { p: Pandit }) {
       <span className="hub-icon" aria-hidden="true">
         {p.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.photoUrl} alt="" width={40} height={40} style={{ borderRadius: '50%', objectFit: 'cover' }} />
+          <img src={p.photoUrl} alt="" loading="lazy" width={40} height={40} style={{ borderRadius: '50%', objectFit: 'cover' }} />
         ) : (
           <Icon name="pandit" />
         )}
