@@ -14,6 +14,7 @@ import { TEXT_KEY, THEME_KEY } from '@/lib/display';
 import { textSizeOf } from '@/lib/profile';
 import { clearCachedPages } from './sw-register';
 import { getSyncEngine } from './sync-provider';
+import { unregisterPush } from './push';
 
 export type Me = {
   id: string;
@@ -82,6 +83,8 @@ export function useSignOut() {
       const sync = getSyncEngine();
       if (!opts.accountDeleted) await sync.sync().catch(() => undefined);
       await sync.reset();
+      // Stop pushes for this account on this browser.
+      await unregisterPush();
       await fetch(`/api/auth/logout${all ? '?all=1' : ''}`, { method: 'POST' }).catch(() => undefined);
       qc.clear();
       // Nothing from this account stays on the device.

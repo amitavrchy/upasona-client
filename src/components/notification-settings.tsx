@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
 import { categoryOn, NOTIFICATION_CATEGORIES, prefsPayload, toHHMM, type NotificationPrefs } from '@/lib/profile';
 import { Icon } from './icons';
+import { PushCard } from './push';
 import { useT } from './locale-provider';
 import { ErrorState, Loading, PageHeader, RequireAuth } from './ui';
 
@@ -16,7 +17,10 @@ export function NotificationSettingsPage() {
     <div className="page">
       <PageHeader title={t('notif.title')} back="/profile" />
       <RequireAuth>
-        <PrefsLoader />
+        <div className="stack-lg">
+          <PushCard />
+          <PrefsLoader />
+        </div>
       </RequireAuth>
     </div>
   );

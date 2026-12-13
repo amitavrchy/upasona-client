@@ -623,6 +623,10 @@ export const en = {
   'notif.c.donation': 'Donation receipts',
   'notif.c.campaign': 'News and announcements',
   'notif.daily': 'Daily reminders',
+  'notif.browser': 'This browser',
+  'notif.unsupported': 'This browser cannot receive notifications. Your inbox still shows them.',
+  'notif.browserOffHelp': 'Get reminders here even when Upasona is closed.',
+  'notif.disableBrowser': 'Turn off in this browser',
 } as const;
 
 export type MessageKey = keyof typeof en;

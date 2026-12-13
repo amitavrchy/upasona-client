@@ -102,3 +102,64 @@ self.addEventListener('message', (event) => {
   // Sign-out: forget cached pages from the previous session.
   if (event.data === 'CLEAR_PAGES') event.waitUntil(caches.delete(PAGES));
 });
+
+// ---- Push notifications (FCM web push; no Firebase code needed in the worker) ------------
+
+/** Same rules as deepLinkToPath in src/lib/push.ts. */
+function deepLinkToPath(link) {
+  if (!link) return '/inbox';
+  if (link.startsWith('/') && !link.startsWith('//')) return link;
+  const app = /^upasona:\/\/(.*)$/i.exec(link);
+  if (app) return '/' + app[1].replace(/^\/+/, '');
+  try {
+    const u = new URL(link);
+    if (u.origin === self.location.origin) return u.pathname + u.search + u.hash;
+  } catch {
+    // not a URL
+  }
+  return '/inbox';
+}
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { notification: { body: event.data ? event.data.text() : '' } };
+  }
+  const n = payload.notification || {};
+  const data = payload.data || {};
+  const title = n.title || data.title || 'Upasona';
+  event.waitUntil(
+    (async () => {
+      // Tell open tabs so the inbox badge refreshes.
+      for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ type: 'PUSH_RECEIVED' });
+      await self.registration.showNotification(title, {
+        body: n.body || data.body || '',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/badge-96.png',
+        tag: payload.fcmMessageId || undefined,
+        data: { path: deepLinkToPath(data.deepLink || (payload.fcmOptions && payload.fcmOptions.link)) },
+      });
+    })(),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const path = (event.notification.data && event.notification.data.path) || '/inbox';
+  event.waitUntil(
+    (async () => {
+      const url = new URL(path, self.location.origin).href;
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const w of windows) {
+        if (new URL(w.url).origin === self.location.origin && 'focus' in w) {
+          await w.focus();
+          if ('navigate' in w) await w.navigate(url).catch(() => undefined);
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
+});

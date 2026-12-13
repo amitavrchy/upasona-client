@@ -1,8 +1,10 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { Icon } from './icons';
 import { useFormat, useT } from './locale-provider';
 import { useSession } from './session';
 import { INBOX_KEY, type InboxItem } from './shell-frame';
@@ -56,7 +58,14 @@ export function InboxPage() {
   const t = useT();
   return (
     <div className="page">
-      <PageHeader title={t('inbox.title')} />
+      <PageHeader
+        title={t('inbox.title')}
+        actions={
+          <Link href="/profile/notifications" className="icon-btn" aria-label={t('notif.title')} title={t('notif.title')}>
+            <Icon name="settings" />
+          </Link>
+        }
+      />
       <RequireAuth>
         <InboxList />
       </RequireAuth>

@@ -625,4 +625,8 @@ export const hi: Messages = {
   'notif.c.donation': 'दान की रसीद',
   'notif.c.campaign': 'समाचार और घोषणाएं',
   'notif.daily': 'दैनिक रिमाइंडर',
+  'notif.browser': 'यह ब्राउज़र',
+  'notif.unsupported': 'इस ब्राउज़र में सूचनाएं नहीं आ सकतीं। इनबॉक्स में वे दिखेंगी।',
+  'notif.browserOffHelp': 'उपासना बंद होने पर भी यहां रिमाइंडर पाएं।',
+  'notif.disableBrowser': 'इस ब्राउज़र में बंद करें',
 };

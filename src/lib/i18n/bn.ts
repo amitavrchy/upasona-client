@@ -625,4 +625,8 @@ export const bn: Messages = {
   'notif.c.donation': 'দানের রসিদ',
   'notif.c.campaign': 'খবর ও ঘোষণা',
   'notif.daily': 'দৈনিক রিমাইন্ডার',
+  'notif.browser': 'এই ব্রাউজার',
+  'notif.unsupported': 'এই ব্রাউজারে নোটিফিকেশন আসবে না। ইনবক্সে সেগুলো দেখা যাবে।',
+  'notif.browserOffHelp': 'উপাসনা বন্ধ থাকলেও এখানে রিমাইন্ডার পান।',
+  'notif.disableBrowser': 'এই ব্রাউজারে বন্ধ করুন',
 };
