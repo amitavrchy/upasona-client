@@ -457,3 +457,20 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .track-row.is-current .track-main strong { color: var(--accent); }
 @media (max-width: 380px) { .hide-narrow { display: none; } }
 @media (min-width: 900px) { .player-bar { left: 15rem; bottom: 0; } }
+
+/* Chat (F10) */
+.chat-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.chat-q { align-self: flex-end; max-width: 85%; background: var(--accent-soft); color: var(--accent-ink); padding: 10px 14px; border-radius: 16px 16px 4px 16px; white-space: pre-wrap; }
+.chat-a { align-self: flex-start; max-width: 100%; background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; border-radius: 16px 16px 16px 4px; }
+.chat-a-muted { background: var(--surface-2); }
+.chat-a-error { border-color: var(--danger); }
+.chat-cite { display: inline-grid; place-items: center; min-width: 1.3em; height: 1.3em; padding: 0 3px; margin: 0 2px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); font-size: 0.72em; font-weight: 700; vertical-align: super; text-decoration: none; line-height: 1; }
+.chat-sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+.chat-quote { margin: 4px 0; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+.chat-caret { display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: currentColor; opacity: 0.5; animation: chat-blink 1s steps(2) infinite; }
+@keyframes chat-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chat-caret { animation: none; } }
+.chat-composer { position: sticky; bottom: calc(var(--nav-h) + var(--safe-bottom) + 8px); z-index: 5; }
+@media (min-width: 900px) { .chat-composer { bottom: 8px; } }
+.chat-hist { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
+.chat-hist[aria-current='true'] span:first-child { color: var(--accent); font-weight: 600; }
