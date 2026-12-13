@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
 import type { MessageKey } from '@/lib/i18n';
 import { Icon } from './icons';
@@ -112,5 +112,55 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
       </div>
       {children}
     </dialog>
+  );
+}
+
+// ---- One-shot messages that survive a navigation (e.g. "account deleted") ----------------
+
+const FLASH_KEY = 'upasona-flash';
+const FLASH_EVENT = 'upasona-flash';
+
+/** Show `key` once on the next screen (kept in sessionStorage until dismissed). */
+export function setFlash(key: MessageKey) {
+  try {
+    sessionStorage.setItem(FLASH_KEY, key);
+  } catch {
+    // Storage blocked: skip the message.
+  }
+  window.dispatchEvent(new Event(FLASH_EVENT));
+}
+
+function readFlash() {
+  try {
+    return sessionStorage.getItem(FLASH_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function subscribeFlash(fn: () => void) {
+  window.addEventListener(FLASH_EVENT, fn);
+  return () => window.removeEventListener(FLASH_EVENT, fn);
+}
+
+export function FlashNotice() {
+  const t = useT();
+  const key = useSyncExternalStore(subscribeFlash, readFlash, () => null);
+  if (!key) return null;
+  const dismiss = () => {
+    try {
+      sessionStorage.removeItem(FLASH_KEY);
+    } catch {
+      // ignore
+    }
+    window.dispatchEvent(new Event(FLASH_EVENT));
+  };
+  return (
+    <div className="notice notice-success" role="status" style={{ margin: '12px 16px 0', justifyContent: 'space-between' }}>
+      <span>{t(key as MessageKey)}</span>
+      <button type="button" className="icon-btn" onClick={dismiss} aria-label={t('common.close')}>
+        <Icon name="close" />
+      </button>
+    </div>
   );
 }

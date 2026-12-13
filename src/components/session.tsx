@@ -9,6 +9,9 @@ import { isLocale, LOCALE_KEY } from '@/lib/i18n';
 import { del } from 'idb-keyval';
 import { PERSIST_KEY } from '@/lib/persist';
 import { setLocale } from './locale-provider';
+import { setTextSize, setThemePref } from './display-prefs';
+import { TEXT_KEY, THEME_KEY } from '@/lib/display';
+import { textSizeOf } from '@/lib/profile';
 import { clearCachedPages } from './sw-register';
 import { getSyncEngine } from './sync-provider';
 
@@ -74,10 +77,10 @@ export function useSignOut() {
   const qc = useQueryClient();
   const router = useRouter();
   return useCallback(
-    async (all = false) => {
+    async (all = false, opts: { accountDeleted?: boolean } = {}) => {
       // Send queued edits while the session still exists, then forget them on this device.
       const sync = getSyncEngine();
-      await sync.sync().catch(() => undefined);
+      if (!opts.accountDeleted) await sync.sync().catch(() => undefined);
       await sync.reset();
       await fetch(`/api/auth/logout${all ? '?all=1' : ''}`, { method: 'POST' }).catch(() => undefined);
       qc.clear();
@@ -116,6 +119,17 @@ export function SessionSync() {
       // Storage blocked: keep the current language.
     }
   }, [user?.locale]);
+
+  // Same for theme and text size: the account's choice applies on a device that has none yet.
+  useEffect(() => {
+    if (!user) return;
+    try {
+      if (!localStorage.getItem(THEME_KEY) && user.theme && user.theme !== 'system') setThemePref(user.theme);
+      if (!localStorage.getItem(TEXT_KEY) && user.fontScale && user.fontScale !== 1) setTextSize(textSizeOf(user.fontScale));
+    } catch {
+      // Storage blocked: keep the defaults.
+    }
+  }, [user]);
 
   return null;
 }
