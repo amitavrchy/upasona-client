@@ -306,8 +306,9 @@ function Recent() {
 export function AlbumPage({ id }: { id: string }) {
   const t = useT();
   const locale = useLocale();
+  const hydrated = useHydrated();
   const q = useAlbum(id);
-  const a = q.data;
+  const a = hydrated ? q.data : undefined;
   const tracks = (a?.tracks ?? []).map((x) => ({
     ...x,
     coverUrl: a?.coverUrl ?? null,
@@ -315,7 +316,7 @@ export function AlbumPage({ id }: { id: string }) {
   return (
     <div className="page">
       <PageHeader title={a ? pick(a.title, locale) : t('audio.albums')} subtitle={a?.artist ?? undefined} back="/audio" actions={<PlayAll tracks={tracks} />} />
-      {q.isPending ? (
+      {!a && (!hydrated || q.isPending) ? (
         <Loading lines={5} />
       ) : q.error ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
@@ -360,8 +361,9 @@ export function TrackPage({ id }: { id: string }) {
   const t = useT();
   const locale = useLocale();
   const p = usePlayer();
+  const hydrated = useHydrated();
   const q = useTrack(id);
-  const d = q.data;
+  const d = hydrated ? q.data : undefined;
   const item = d ? toQueueItem(d) : null;
   const current = !!d && p.current?.id === d.id;
   return (
@@ -371,7 +373,7 @@ export function TrackPage({ id }: { id: string }) {
         subtitle={d ? [d.artist, d.albumTitle ? pick(d.albumTitle, locale) : null].filter(Boolean).join(' · ') : undefined}
         back={d?.albumId ? `/audio/albums/${d.albumId}` : '/audio'}
       />
-      {q.isPending ? (
+      {!hydrated || q.isPending ? (
         <Loading lines={5} />
       ) : q.error || !d || !item ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
