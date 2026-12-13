@@ -374,3 +374,14 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .word-meanings { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 0.9rem; }
 .word-meanings dt { font-family: var(--font-devanagari), serif; font-weight: 600; }
 .word-meanings dd { margin: 0; color: var(--ink-2); }
+
+/* Sanskrit exercises */
+.option { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; min-height: 44px; }
+.option:hover { border-color: var(--line-strong); }
+.option-on { border-color: var(--accent); background: var(--accent-soft); }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.input.blank { display: inline-block; width: 6.5em; margin: 0 4px; padding: 4px 8px; text-align: center; font: inherit; }
+.big-word { font-size: 2.4rem; margin: 0; line-height: 1.6; }
+
+/* Tailwind emits a `list-item` display utility for this class name; keep our row layout. */
+.list-item { display: flex; }
