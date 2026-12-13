@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { AppShell } from './app-shell';
 import { MiniPlayer } from './audio/mini-player';
 import { AudioPlayerProvider } from './audio/player';
+import { KidModeGuard } from './kids/kid-mode';
 import { OfflineBanner } from './connectivity';
 import { FlashNotice } from './ui';
 import { useSession } from './session';
@@ -22,6 +23,7 @@ export function ShellFrame({ children }: { children: ReactNode }) {
   return (
     <AudioPlayerProvider>
       <AppShell unread={unread} banner={<><OfflineBanner /><FlashNotice /></>} player={<MiniPlayer />}>
+        <KidModeGuard />
         {children}
       </AppShell>
     </AudioPlayerProvider>

@@ -14,7 +14,7 @@ async function forward(request: NextRequest, path: string, token: string | undef
   const url = new URL(`${API_URL}/${path}`);
   request.nextUrl.searchParams.forEach((v, k) => url.searchParams.append(k, v));
   const headers = new Headers();
-  for (const h of ['content-type', 'accept', 'accept-language', 'idempotency-key', 'x-timezone']) {
+  for (const h of ['content-type', 'accept', 'accept-language', 'idempotency-key', 'x-timezone', 'x-parental-gate']) {
     const v = request.headers.get(h);
     if (v) headers.set(h, v);
   }

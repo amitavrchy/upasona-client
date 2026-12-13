@@ -500,3 +500,27 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .board th, .board td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .board th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 .board tr.is-me td { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+
+/* Kids (F13): big, friendly, distraction-free */
+html[data-kids] .bottom-nav, html[data-kids] .side-nav, html[data-kids] .topbar-actions, html[data-kids] .player-bar, html[data-kids] .player-spacer { display: none; }
+html[data-kids] .page { padding-bottom: 32px; }
+.kids-page { --kids-radius: 20px; }
+.kids-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.kids-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--kids-radius); background: var(--surface); border: 2px solid var(--line); color: inherit; text-decoration: none; height: 100%; }
+.kids-card:hover, .kids-card:focus-visible { border-color: var(--accent); }
+.kids-cover { aspect-ratio: 4 / 3; border-radius: 14px; background: var(--accent-soft); display: grid; place-items: center; font-size: 3rem; overflow: hidden; }
+.kids-cover img { width: 100%; height: 100%; object-fit: cover; }
+.kids-page-card { border-radius: var(--kids-radius); }
+.kids-illustration { width: 100%; max-height: 50vh; object-fit: contain; border-radius: 14px; }
+.kids-text { font-size: 1.3rem; line-height: 1.7; margin: 0; }
+.kids-btn { min-height: 52px; padding: 0 22px; font-size: 1.05rem; border-radius: 999px; }
+.kids-dots { display: flex; justify-content: center; gap: 6px; }
+.kids-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.kids-dots span.on { background: var(--accent); }
+.kids-option { font-size: 1.1rem; min-height: 52px; border-radius: 14px; }
+.kids-right { border-color: var(--success) !important; background: var(--success-soft) !important; }
+.kids-wrong { border-color: var(--danger) !important; }
+.kids-moral { background: var(--accent-soft); color: var(--accent-ink); border-radius: var(--kids-radius); }
+.kids-moral h2 { font-size: 1.1rem; margin-bottom: 4px; }
+.kids-timeup { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 0.55); }
+.gate-question { font-size: 1.6rem; font-weight: 700; }
