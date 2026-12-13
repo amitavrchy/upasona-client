@@ -524,3 +524,9 @@ html[data-kids] .page { padding-bottom: 32px; }
 .kids-moral h2 { font-size: 1.1rem; margin-bottom: 4px; }
 .kids-timeup { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 0.55); }
 .gate-question { font-size: 1.6rem; font-weight: 700; }
+
+/* Temples (F14) */
+.map-view { width: 100%; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+.map-pin { font-size: 1.5rem; line-height: 1; cursor: pointer; text-decoration: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4)); }
+.map-pin:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+.temple-cover { width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--radius); }
