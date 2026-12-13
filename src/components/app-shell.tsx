@@ -56,7 +56,7 @@ function Current({ children }: { children: (current: string | null) => ReactNode
  * Mobile: top bar + bottom bar with the five main destinations; inbox and profile sit in the
  * top bar. From 900px: a side rail with everything.
  */
-export function AppShell({ children, banner, unread = 0 }: { children: ReactNode; banner?: ReactNode; unread?: number }) {
+export function AppShell({ children, banner, player, unread = 0 }: { children: ReactNode; banner?: ReactNode; player?: ReactNode; unread?: number }) {
   const t = useT();
   return (
     <div className="shell">
@@ -107,6 +107,7 @@ export function AppShell({ children, banner, unread = 0 }: { children: ReactNode
         <main id="main" tabIndex={-1} style={{ flex: 1, outline: 'none' }}>
           {children}
         </main>
+        {player}
       </div>
       <nav className="bottom-nav" aria-label={t('app.name')}>
         <Current>{(current) => PRIMARY_NAV.map((n) => <NavLink key={n.key} item={n} current={current} />)}</Current>

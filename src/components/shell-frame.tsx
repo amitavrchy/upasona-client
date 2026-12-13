@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { AppShell } from './app-shell';
+import { MiniPlayer } from './audio/mini-player';
+import { AudioPlayerProvider } from './audio/player';
 import { OfflineBanner } from './connectivity';
 import { FlashNotice } from './ui';
 import { useSession } from './session';
@@ -18,8 +20,10 @@ export function ShellFrame({ children }: { children: ReactNode }) {
   const inbox = useQuery({ queryKey: INBOX_KEY, queryFn: () => api<InboxItem[]>('/notifications/inbox'), enabled: signedIn, refetchInterval: 5 * 60_000 });
   const unread = signedIn ? (inbox.data ?? []).filter((n) => !n.openedAt).length : 0;
   return (
-    <AppShell unread={unread} banner={<><OfflineBanner /><FlashNotice /></>}>
-      {children}
-    </AppShell>
+    <AudioPlayerProvider>
+      <AppShell unread={unread} banner={<><OfflineBanner /><FlashNotice /></>} player={<MiniPlayer />}>
+        {children}
+      </AppShell>
+    </AudioPlayerProvider>
   );
 }
