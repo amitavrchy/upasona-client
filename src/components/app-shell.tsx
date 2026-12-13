@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { activeNav, ACCOUNT_NAV, PRIMARY_NAV, type NavItem } from '@/lib/nav';
 import { Icon } from './icons';
 import { useT } from './locale-provider';
@@ -38,13 +38,26 @@ function Brand() {
 }
 
 /**
+ * The active destination comes from the URL, which is not known while a dynamic route is
+ * prerendered: render without a highlight first and stream the real value in.
+ */
+function WithCurrent({ children }: { children: (current: string | null) => ReactNode }) {
+  return <>{children(activeNav(usePathname()))}</>;
+}
+function Current({ children }: { children: (current: string | null) => ReactNode }) {
+  return (
+    <Suspense fallback={children(null)}>
+      <WithCurrent>{children}</WithCurrent>
+    </Suspense>
+  );
+}
+
+/**
  * Mobile: top bar + bottom bar with the five main destinations; inbox and profile sit in the
  * top bar. From 900px: a side rail with everything.
  */
 export function AppShell({ children, banner, unread = 0 }: { children: ReactNode; banner?: ReactNode; unread?: number }) {
   const t = useT();
-  const pathname = usePathname();
-  const current = activeNav(pathname);
   return (
     <div className="shell">
       <a href="#main" className="skip-link">
@@ -52,20 +65,28 @@ export function AppShell({ children, banner, unread = 0 }: { children: ReactNode
       </a>
       <nav className="side-nav" aria-label={t('app.name')}>
         <Brand />
-        {PRIMARY_NAV.map((n) => (
-          <NavLink key={n.key} item={n} current={current} />
-        ))}
-        <div style={{ height: 12 }} />
-        {ACCOUNT_NAV.map((n) => (
-          <NavLink key={n.key} item={n} current={current} badge={n.key === 'inbox' ? unread : undefined} />
-        ))}
+        <Current>
+          {(current) => (
+            <>
+              {PRIMARY_NAV.map((n) => (
+                <NavLink key={n.key} item={n} current={current} />
+              ))}
+              <div style={{ height: 12 }} />
+              {ACCOUNT_NAV.map((n) => (
+                <NavLink key={n.key} item={n} current={current} badge={n.key === 'inbox' ? unread : undefined} />
+              ))}
+            </>
+          )}
+        </Current>
       </nav>
       <div className="main-col">
         <header className="topbar">
           <Brand />
           <div className="topbar-actions">
             <ThemeToggle />
-            {ACCOUNT_NAV.map((n) => (
+            <Current>
+              {(current) =>
+                ACCOUNT_NAV.map((n) => (
               <Link
                 key={n.key}
                 href={n.href}
@@ -77,7 +98,9 @@ export function AppShell({ children, banner, unread = 0 }: { children: ReactNode
                 <Icon name={n.icon} />
                 {n.key === 'inbox' && unread ? <span className="dot" aria-hidden="true" /> : null}
               </Link>
-            ))}
+                ))
+              }
+            </Current>
           </div>
         </header>
         {banner}
@@ -86,9 +109,7 @@ export function AppShell({ children, banner, unread = 0 }: { children: ReactNode
         </main>
       </div>
       <nav className="bottom-nav" aria-label={t('app.name')}>
-        {PRIMARY_NAV.map((n) => (
-          <NavLink key={n.key} item={n} current={current} />
-        ))}
+        <Current>{(current) => PRIMARY_NAV.map((n) => <NavLink key={n.key} item={n} current={current} />)}</Current>
       </nav>
     </div>
   );

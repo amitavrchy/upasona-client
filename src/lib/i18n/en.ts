@@ -646,6 +646,16 @@ export const en = {
   'sound.flute': 'Flute',
   'sound.om': 'Om',
   'sound.default': 'Device default',
+  'pranayam.subtitle': 'Guided breathing with safe pacing',
+  'pranayam.vigorous': 'Vigorous',
+  'pranayam.time': 'Time practised',
+  'pranayam.recent': 'Recent sessions',
+  'pranayam.noSessions': 'No sessions in the last 30 days.',
+  'pranayam.roundsN': '{n} rounds',
+  'pranayam.setup': 'Your session',
+  'pranayam.acknowledged': 'You have accepted the safety notes. Stop at once if you feel unwell.',
+  'pranayam.done': 'Session complete',
+  'pranayam.backToList': 'Back to pranayam',
 } as const;
 
 export type MessageKey = keyof typeof en;

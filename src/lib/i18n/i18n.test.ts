@@ -46,7 +46,9 @@ describe('locale helpers', () => {
 
   it('picks content in the best available language', () => {
     expect(pick({ bn: 'ক', en: 'A', hi: 'क' }, 'hi')).toBe('क');
-    expect(pick({ bn: 'ক', en: 'A' }, 'hi')).toBe('ক');
+    expect(pick({ bn: 'ক', en: 'A' }, 'hi')).toBe('A');
+    expect(pick({ bn: 'ক' }, 'hi')).toBe('ক');
+    expect(pick({ bn: 'ক', en: 'A' }, 'en')).toBe('A');
     expect(pick({ bn: '', en: 'A' }, 'bn')).toBe('A');
     expect(pick(null, 'en')).toBe('');
   });

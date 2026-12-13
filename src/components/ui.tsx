@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
 import type { MessageKey } from '@/lib/i18n';
 import { Icon } from './icons';
@@ -82,15 +82,27 @@ export function Empty({ children }: { children?: ReactNode }) {
   return <p className="empty">{children ?? t('common.none')}</p>;
 }
 
+function SignInLink({ next }: { next?: string }) {
+  const t = useT();
+  return (
+    <Link className="btn btn-primary" href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}>
+      {t('common.signIn')}
+    </Link>
+  );
+}
+/** Comes back to this page after signing in (the path streams in on dynamic routes). */
+function SignInLinkHere() {
+  return <SignInLink next={usePathname()} />;
+}
+
 export function SignInPrompt({ message }: { message?: MessageKey }) {
   const t = useT();
-  const pathname = usePathname();
   return (
     <div className="card stack" style={{ alignItems: 'flex-start' }}>
       <p>{t(message ?? 'common.signInToUse')}</p>
-      <Link className="btn btn-primary" href={`/login?next=${encodeURIComponent(pathname)}`}>
-        {t('common.signIn')}
-      </Link>
+      <Suspense fallback={<SignInLink />}>
+        <SignInLinkHere />
+      </Suspense>
     </div>
   );
 }
@@ -172,6 +184,15 @@ export function FlashNotice() {
       <button type="button" className="icon-btn" onClick={dismiss} aria-label={t('common.close')}>
         <Icon name="close" />
       </button>
+    </div>
+  );
+}
+
+/** Fallback for routes whose content waits on URL params. */
+export function RouteLoading() {
+  return (
+    <div className="page">
+      <Loading lines={4} />
     </div>
   );
 }

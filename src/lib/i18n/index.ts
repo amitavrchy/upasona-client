@@ -55,9 +55,13 @@ export function translate(locale: Locale, key: MessageKey, vars?: Vars) {
 
 export type LocalizedText = { bn: string; en?: string | null; hi?: string | null; sa?: string | null };
 
-/** Best translation of a content field: requested locale, then Bangla, English, Hindi, Sanskrit. */
+/**
+ * Best translation of a content field: the requested locale, then Bangla (always present),
+ * English, Hindi, Sanskrit. Hindi readers get English before Bangla: few read Bengali script.
+ */
 export function pick(text: Partial<LocalizedText> | null | undefined, locale: Locale): string {
   if (!text) return '';
+  if (locale === 'hi') return text.hi || text.en || text.bn || text.sa || '';
   return text[locale] || text.bn || text.en || text.hi || text.sa || '';
 }
 
