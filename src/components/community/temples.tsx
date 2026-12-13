@@ -16,7 +16,7 @@ const TRADITIONS = ['general', 'vaishnava', 'shaiva', 'shakta', 'smarta', 'advai
 const DHAKA: [number, number] = [23.8103, 90.4125];
 type Page = { items: Temple[]; nextCursor: string | null };
 
-function useGeo() {
+export function useGeo() {
   const [state, setState] = useState<{ status: 'idle' | 'busy' | 'ok' | 'denied'; lat?: number; lng?: number }>({ status: 'idle' });
   const locate = () => {
     if (!navigator.geolocation) return setState({ status: 'denied' });
@@ -138,7 +138,7 @@ function TempleList() {
   );
 }
 
-function TraditionSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function TraditionSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useT();
   return (
     <select className="select" value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('chat.traditions')} style={{ flex: 1, minWidth: 140 }}>
