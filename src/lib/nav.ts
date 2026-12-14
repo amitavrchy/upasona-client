@@ -76,6 +76,7 @@ export const HUBS: Hub[] = [
         items: [
           { href: '/temples', label: 'temples.title', icon: 'temple' },
           { href: '/pandits', label: 'pandits.title', icon: 'pandit' },
+          { href: '/membership', label: 'member.title', icon: 'member', signIn: true },
           { href: '/donate', label: 'donate.title', icon: 'donate' },
           { href: '/events', label: 'events.title', icon: 'events' },
           { href: '/forum', label: 'forum.title', icon: 'forum' },
