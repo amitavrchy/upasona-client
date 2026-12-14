@@ -1,4 +1,5 @@
 // Community (F14): pandits, donations, events, forum. Types and pure helpers (unit-tested).
+import type { PaymentAccount } from './membership';
 import type { LocalizedText } from './i18n';
 
 type L = Partial<LocalizedText> & { bn: string };
@@ -100,7 +101,9 @@ export const ratingLabel = (avg: number, count: number) => (count ? `★ ${avg.t
 
 // ---------- donations ----------
 
-export type Gateway = 'bkash' | 'sslcommerz' | 'stripe' | 'razorpay';
+/** How a donor paid: they send money to the organisation's account, then report the transaction ID. */
+export type DonationMethod = 'bkash' | 'nagad' | 'rocket' | 'upay' | 'bank' | 'other';
+export const DONATION_METHODS: DonationMethod[] = ['bkash', 'nagad', 'rocket', 'upay', 'bank', 'other'];
 export type DonationStatus = 'pending' | 'succeeded' | 'failed' | 'cancelled' | 'refunded';
 export type Campaign = {
   id: string;
@@ -118,12 +121,28 @@ export type Campaign = {
   raised: number;
   donors: number;
   progress: number | null;
-  gateways: Gateway[];
   recentDonors?: { name: string | null; amount: number; currency: string; paidAt: string }[];
 };
-export type GatewayInfo = { name: Gateway; currencies: string[]; flow: 'sdk' | 'redirect' };
-export type Checkout = { donationId: string; status: DonationStatus; gateway: Gateway; redirectUrl: string | null; clientData: Record<string, unknown> | null; accessToken: string };
-export type Donation = { id: string; campaignId: string; amount: number; currency: string; gateway: Gateway; status: DonationStatus; receiptNo: string | null; anonymous: boolean; paidAt: string | null; createdAt: string; campaignTitle?: L };
+export type DonationOptions = { methods: DonationMethod[]; accounts: PaymentAccount[]; minimum: Record<string, number> };
+export type Donation = {
+  id: string;
+  campaignId: string;
+  amount: number;
+  currency: string;
+  /** Old gateway donations carry the gateway name here. */
+  method: string | null;
+  transactionId: string | null;
+  status: DonationStatus;
+  /** Why a moderator rejected it. */
+  reason: string | null;
+  receiptNo: string | null;
+  anonymous: boolean;
+  paidOn: string | null;
+  paidAt: string | null;
+  createdAt: string;
+  campaignTitle?: L;
+};
+export type SentDonation = Donation & { donationId: string; accessToken: string };
 
 const ZERO_DECIMAL = new Set(['JPY']);
 /** Minor units per major unit. */
@@ -137,8 +156,8 @@ export function formatMoney(minor: number, currency: string, tag = 'en-IN') {
   return new Intl.NumberFormat(tag, { style: 'currency', currency, maximumFractionDigits: f === 1 ? 0 : 2, minimumFractionDigits: 0 }).format(minor / f);
 }
 
-/** Where a donation goes after its status settles; terminal statuses stop polling. */
-export const isFinalDonation = (s: DonationStatus) => s !== 'pending';
+const METHOD_NAMES: Record<string, string> = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', upay: 'Upay', bank: 'Bank', other: 'Other', sslcommerz: 'SSLCommerz', stripe: 'Stripe', razorpay: 'Razorpay' };
+export const methodName = (m: string | null) => (m ? (METHOD_NAMES[m] ?? m) : '—');
 
 // ---------- events ----------
 
