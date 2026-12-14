@@ -131,7 +131,6 @@ jobs:
       DATABASE_URL: postgres://upasona:upasona@localhost:5432/upasona
       REDIS_URL: redis://localhost:6379
       JWT_SECRET: ci-e2e-secret-ci-e2e-secret-ci-e2e-secret-0123
-      MASTER_KEY: Y2ktZTJlLW1hc3Rlci1rZXktMzItYnl0ZXMtLS0tLS0=
       OTP_DEV_CODE: "123456"
       S3_BUCKET: ""
       UPASONA_API_URL: http://localhost:3000
@@ -151,6 +150,7 @@ jobs:
         working-directory: backend
         run: |
           pnpm install --frozen-lockfile
+          export MASTER_KEY="$(openssl rand -base64 32)"
           pnpm db:migrate && pnpm db:seed && pnpm build
           nohup node dist/main.js > api.log 2>&1 &
           curl -s --retry 40 --retry-connrefused --retry-delay 1 http://localhost:3000/health
