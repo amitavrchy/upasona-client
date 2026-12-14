@@ -1,0 +1,85 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  # Playwright + axe smoke suite against a real API. It needs the private backend repository, so it
+  # runs only when the repository variable RUN_E2E is "true" and the secret BACKEND_REPO_TOKEN
+  # (a fine-grained token with read access to upasona-backend) is set.
+  e2e:
+    if: vars.RUN_E2E == 'true'
+    needs: check
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: upasona
+          POSTGRES_PASSWORD: upasona
+          POSTGRES_DB: upasona
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U upasona" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      NODE_ENV: development
+      DATABASE_URL: postgres://upasona:upasona@localhost:5432/upasona
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-e2e-secret-ci-e2e-secret-ci-e2e-secret-0123
+      MASTER_KEY: Y2ktZTJlLW1hc3Rlci1rZXktMzItYnl0ZXMtLS0tLS0=
+      OTP_DEV_CODE: "123456"
+      S3_BUCKET: ""
+      UPASONA_API_URL: http://localhost:3000
+      E2E_API_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/upasona-backend
+          token: ${{ secrets.BACKEND_REPO_TOKEN }}
+          path: backend
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the API with seed data
+        working-directory: backend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm db:migrate && pnpm db:seed && pnpm build
+          nohup node dist/main.js > api.log 2>&1 &
+          curl -s --retry 40 --retry-connrefused --retry-delay 1 http://localhost:3000/health
+      - name: Build the web client
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      # Playwright starts `next start -p 3002` itself (playwright.config.ts).
+      - run: pnpm e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            test-results
+            backend/api.log

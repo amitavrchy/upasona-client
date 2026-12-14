@@ -1040,4 +1040,7 @@ export const hi: Messages = {
   'videos.cat.festival': 'उत्सव',
   'videos.cat.kids': 'बच्चे',
   'videos.cat.other': 'अन्य',
+
+  'tts.read': 'पढ़कर सुनाएँ',
+  'tts.stop': 'पढ़ना रोकें',
 };

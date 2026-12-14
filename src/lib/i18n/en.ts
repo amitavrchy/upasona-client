@@ -1038,6 +1038,9 @@ export const en = {
   'videos.cat.festival': 'Festival',
   'videos.cat.kids': 'Kids',
   'videos.cat.other': 'Other',
+
+  'tts.read': 'Read aloud',
+  'tts.stop': 'Stop reading',
 } as const;
 
 export type MessageKey = keyof typeof en;
