@@ -5,3 +5,12 @@ useDefault = true
 description = "i18n message keys, not secrets"
 regexTarget = "line"
 regexes = ['''key: 'sanskrit\.grade\d+'''']
+
+[[allowlists]]
+description = "generated build output, restored build caches and installed deps (not source)"
+paths = [
+  '''(^|/)\.next/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.turbo/''',
+  '''(^|/)\.pnpm-store/''',
+]
