@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "i18n message keys, not secrets"
+regexTarget = "line"
+regexes = ['''key: 'sanskrit\.grade\d+'''']
