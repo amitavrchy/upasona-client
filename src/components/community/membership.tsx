@@ -18,6 +18,7 @@ import {
   type Appeal,
   type MembershipOptions,
   type MyMembership,
+  type PaymentAccount,
   type PaymentMethod,
 } from '@/lib/membership';
 import { useFormat, useLocale, useT } from '../locale-provider';
@@ -291,7 +292,7 @@ export function PayDuesPage() {
   );
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+export const today = () => new Date().toISOString().slice(0, 10);
 
 function PayBody() {
   const t = useT();
@@ -305,9 +306,55 @@ function PayBody() {
   return <PayForm data={q.data} options={o.data} />;
 }
 
-function PayForm({ data, options }: { data: MyMembership; options: MembershipOptions }) {
+/** The organisation's accounts to send money to, each with a copy button (also picks that method). */
+export function PaymentAccountList({ accounts, steps, none, onPick }: { accounts: PaymentAccount[]; steps: string; none: string; onPick: (m: PaymentMethod) => void }) {
   const t = useT();
   const locale = useLocale();
+  const [copied, setCopied] = useState<number | null>(null);
+  return (
+    <section className="card stack" aria-labelledby="pay-where-h">
+      <h2 id="pay-where-h" className="eyebrow">
+        {t('pay.where')}
+      </h2>
+      {accounts.length ? (
+        <>
+          <p className="small">{steps}</p>
+          <ul className="list">
+            {accounts.map((a, i) => (
+              <li key={i} className="list-item" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+                <span className="stack" style={{ gap: 2 }}>
+                  <strong>{a.label}</strong>
+                  <span>
+                    <span className="mono">{a.account}</span>
+                    {a.accountType ? <span className="muted small"> · {a.accountType}</span> : null}
+                  </span>
+                  {a.instructions ? <span className="muted small">{pick(a.instructions, locale)}</span> : null}
+                </span>
+                {a.account ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(a.account).then(() => setCopied(i));
+                      onPick(a.method);
+                    }}
+                  >
+                    {copied === i ? t('pay.copied') : t('pay.copy')}
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="muted small">{none}</p>
+      )}
+    </section>
+  );
+}
+
+function PayForm({ data, options }: { data: MyMembership; options: MembershipOptions }) {
+  const t = useT();
   const money = useMoney();
   const month = useMonth();
   const router = useRouter();
@@ -324,7 +371,6 @@ function PayForm({ data, options }: { data: MyMembership; options: MembershipOpt
   const [payer, setPayer] = useState('');
   const [paidOn, setPaidOn] = useState(today());
   const [note, setNote] = useState('');
-  const [copied, setCopied] = useState<number | null>(null);
   const minor = amount ? toMinor(Number(amount), m.currency) : expected;
   const trxOk = !needsTransactionId(method) || TRX_RE.test(trx.trim());
   const valid = periods.length > 0 && Number.isFinite(minor) && minor > 0 && trxOk;
@@ -348,44 +394,7 @@ function PayForm({ data, options }: { data: MyMembership; options: MembershipOpt
   };
   return (
     <form className="stack-lg" onSubmit={onSubmit}>
-      <section className="card stack" aria-labelledby="pay-where-h">
-        <h2 id="pay-where-h" className="eyebrow">
-          {t('pay.where')}
-        </h2>
-        {accounts.length ? (
-          <>
-            <p className="small">{t('pay.steps')}</p>
-            <ul className="list">
-              {accounts.map((a, i) => (
-                <li key={i} className="list-item" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-                  <span className="stack" style={{ gap: 2 }}>
-                    <strong>{a.label}</strong>
-                    <span>
-                      <span className="mono">{a.account}</span>
-                      {a.accountType ? <span className="muted small"> · {a.accountType}</span> : null}
-                    </span>
-                    {a.instructions ? <span className="muted small">{pick(a.instructions, locale)}</span> : null}
-                  </span>
-                  {a.account ? (
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => {
-                        void navigator.clipboard?.writeText(a.account).then(() => setCopied(i));
-                        setMethod(a.method);
-                      }}
-                    >
-                      {copied === i ? t('pay.copied') : t('pay.copy')}
-                    </button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="muted small">{t('pay.whereNone')}</p>
-        )}
-      </section>
+      <PaymentAccountList accounts={accounts} steps={t('pay.steps')} none={t('pay.whereNone')} onPick={setMethod} />
 
       <fieldset className="card stack" style={{ margin: 0 }}>
         <legend className="eyebrow">{t('pay.months')}</legend>
