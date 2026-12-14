@@ -13,6 +13,7 @@ import { Dialog, Empty, ErrorState, Loading, PageHeader, SignInPrompt, useHydrat
 import { useKidMode, useKidsProgress, useKidsSettings, useStories, useStory } from './data';
 import { ParentalGate } from './gate';
 import { KidsTimeLeft } from './kid-mode';
+import { ReadAloud } from '../read-aloud';
 
 const ulReset = { listStyle: 'none', padding: 0, margin: 0 } as const;
 
@@ -148,6 +149,7 @@ function Reader({ story }: { story: Story }) {
         <p className="kids-text" aria-live="polite">
           {p ? pick(p.text, locale) : ''}
         </p>
+        {p ? <ReadAloud id={`kids:${story.id}:${page}`} text={pick(p.text, locale)} lang={locale} /> : null}
         <div className="kids-dots" aria-hidden="true">
           {story.pages.map((_, i) => (
             <span key={i} className={i === page ? 'on' : undefined} />

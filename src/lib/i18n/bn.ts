@@ -1040,4 +1040,7 @@ export const bn: Messages = {
   'videos.cat.festival': 'উৎসব',
   'videos.cat.kids': 'শিশু',
   'videos.cat.other': 'অন্যান্য',
+
+  'tts.read': 'জোরে পড়ে শোনান',
+  'tts.stop': 'পড়া থামান',
 };

@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { pick } from '@/lib/i18n';
 import { verseAnchor, verseRef, type Verse } from '@/lib/scripture';
 import { useLocale, useT } from '../locale-provider';
+import { ReadAloud } from '../read-aloud';
 import { useSession } from '../session';
 
 // ---- Reader display options (saved on this device) ----
@@ -107,8 +108,10 @@ export function VerseCard({
         <h3 id={`${id}-ref`} className="chip chip-accent" style={{ fontSize: '0.8rem' }}>
           {verse.ref ?? verseRef(verse)}
         </h3>
-        {signedIn ? (
-          <div className="row" style={{ gap: 2 }}>
+        <div className="row" style={{ gap: 2 }}>
+          <ReadAloud id={`verse:${id}`} text={translation || verse.devanagari} lang={translation ? locale : 'sa'} />
+          {signedIn ? (
+            <>
             <button type="button" className="icon-btn" aria-pressed={bookmarked} aria-label={bookmarked ? t('scripture.bookmarked') : t('scripture.bookmark')} title={bookmarked ? t('scripture.bookmarked') : t('scripture.bookmark')} onClick={onBookmark}>
               <span aria-hidden="true" style={{ color: bookmarked ? 'var(--accent)' : undefined }}>
                 {bookmarked ? '★' : '☆'}
@@ -127,8 +130,9 @@ export function VerseCard({
             >
               <span aria-hidden="true">✎</span>
             </button>
-          </div>
-        ) : null}
+            </>
+          ) : null}
+        </div>
       </header>
       <p lang="sa" className="sanskrit" style={{ whiteSpace: 'pre-line' }}>
         {verse.devanagari}

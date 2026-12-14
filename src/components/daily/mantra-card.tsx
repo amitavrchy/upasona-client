@@ -8,6 +8,7 @@ import { addDays } from '@/lib/upasona';
 import { entryFor, localToday, shareText } from '@/lib/daily';
 import { pick, type LocalizedText } from '@/lib/i18n';
 import { useFormat, useLocale, useT } from '../locale-provider';
+import { ReadAloud } from '../read-aloud';
 import { ErrorState, Loading, PageHeader, useHydrated } from '../ui';
 
 export type DailyMantra = {
@@ -128,11 +129,16 @@ export function DailyPage() {
               <p lang="sa" className="sanskrit" style={{ fontSize: '1.45rem', margin: 0, whiteSpace: 'pre-line' }}>
                 {d.mantra.sanskrit}
               </p>
+              <div className="row" style={{ gap: 2 }}>
+                <ReadAloud id={`mantra:${d.date}`} text={d.mantra.sanskrit} lang="sa" />
+              </div>
               {d.mantra.transliteration ? <p className="muted" style={{ margin: 0 }}>{pick(d.mantra.transliteration, locale)}</p> : null}
               {d.mantra.meaning ? (
                 <div className="stack" style={{ gap: 2 }}>
                   <span className="eyebrow">{t('daily.meaning')}</span>
-                  <p style={{ margin: 0 }}>{pick(d.mantra.meaning, locale)}</p>
+                  <p style={{ margin: 0 }}>
+                    {pick(d.mantra.meaning, locale)} <ReadAloud id={`meaning:${d.date}`} text={pick(d.mantra.meaning, locale)} lang={locale} />
+                  </p>
                 </div>
               ) : null}
               {d.mantra.audioUrl ? <audio controls preload="none" src={d.mantra.audioUrl} style={{ width: '100%' }} aria-label={t('daily.listen')} /> : null}
