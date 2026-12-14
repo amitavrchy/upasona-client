@@ -29,7 +29,7 @@ describe('profile helpers', () => {
     const p = prefsPayload(base);
     expect(p.categories.campaign).toBe(false);
     expect(p.categories.upasona).toBe(true);
-    expect(Object.keys(p.categories)).toHaveLength(12);
+    expect(Object.keys(p.categories)).toHaveLength(14);
     expect(p.quietHoursStart).toBeNull(); // half-filled pair dropped
     expect(p.quietHoursEnd).toBeNull();
     expect(p.windows).toEqual([{ start: '06:00', end: '09:00' }]);

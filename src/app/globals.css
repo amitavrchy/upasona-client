@@ -176,6 +176,8 @@ a { color: var(--accent); text-underline-offset: 3px; }
   .muted { color: var(--muted); }
   .small { font-size: 0.875rem; }
   .tiny { font-size: 0.78rem; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.02em; }
+  .member-card { border-left: 4px solid var(--accent); }
   .eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .sanskrit { font-family: var(--font-devanagari-serif), var(--font-devanagari), serif; font-size: 1.2em; line-height: 1.9; }
 

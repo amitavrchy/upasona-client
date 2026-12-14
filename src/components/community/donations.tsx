@@ -11,6 +11,7 @@ import { PHONE_RE } from '@/lib/temples';
 import { useFormat, useLocale, useT } from '../locale-provider';
 import { useSession } from '../session';
 import { Empty, ErrorState, Loading, PageHeader, RequireAuth, useHydrated } from '../ui';
+import { AppealList } from './membership';
 
 const GATEWAY_NAMES: Record<string, string> = { bkash: 'bKash', sslcommerz: 'SSLCommerz', stripe: 'Card (Stripe)', razorpay: 'Razorpay' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,6 +63,7 @@ export function DonateHome() {
           ) : null
         }
       />
+      <AppealList />
       {!list && (!hydrated || q.isPending) ? (
         <Loading lines={4} />
       ) : q.error || !list ? (

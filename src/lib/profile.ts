@@ -14,6 +14,8 @@ export const NOTIFICATION_CATEGORIES = [
   'community',
   'pandit_booking',
   'donation',
+  'donation_appeal',
+  'membership',
   'campaign',
 ] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
