@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api, newIdempotencyKey } from '@/lib/api';
-import { formatMoney, isFinalDonation, minimumMinor, minorFactor, toMinor, type Campaign, type Checkout, type Donation, type DonationStatus, type GatewayInfo } from '@/lib/community';
+import { DONATION_METHODS, formatMoney, methodName, minimumMinor, minorFactor, toMinor, type Campaign, type Donation, type DonationMethod, type DonationOptions, type SentDonation } from '@/lib/community';
 import { INTL_TAG, pick } from '@/lib/i18n';
 import { PHONE_RE } from '@/lib/temples';
 import { useFormat, useLocale, useT } from '../locale-provider';
 import { useSession } from '../session';
 import { Empty, ErrorState, Loading, PageHeader, RequireAuth, useHydrated } from '../ui';
+import { TRX_RE } from '@/lib/membership';
+import { AppealList, PaymentAccountList, today } from './membership';
 
-const GATEWAY_NAMES: Record<string, string> = { bkash: 'bKash', sslcommerz: 'SSLCommerz', stripe: 'Card (Stripe)', razorpay: 'Razorpay' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function useMoney() {
@@ -62,6 +63,7 @@ export function DonateHome() {
           ) : null
         }
       />
+      <AppealList />
       {!list && (!hydrated || q.isPending) ? (
         <Loading lines={4} />
       ) : q.error || !list ? (
@@ -124,7 +126,7 @@ export function CampaignPage({ id }: { id: string }) {
             {c.registrationInfo ? <span className="muted small">{c.registrationInfo}</span> : null}
             {c.endsAt ? <span className="muted small">{t('donate.endsOn', { date: f.date(c.endsAt) })}</span> : null}
           </section>
-          {open ? c.gateways.length ? <DonateForm c={c} /> : <p className="notice">{t('donate.noGateway')}</p> : <p className="notice">{t('donate.closed')}</p>}
+          {open ? <DonateForm c={c} /> : <p className="notice">{t('donate.closed')}</p>}
           {c.recentDonors?.length ? (
             <section className="stack" aria-labelledby="dn-rd-h">
               <h2 id="dn-rd-h" className="eyebrow">
@@ -146,230 +148,218 @@ export function CampaignPage({ id }: { id: string }) {
   );
 }
 
-type RazorpayCtor = new (o: Record<string, unknown>) => { open: () => void; on: (e: string, cb: () => void) => void };
-
-function loadRazorpay(): Promise<RazorpayCtor> {
-  const w = window as unknown as { Razorpay?: RazorpayCtor };
-  if (w.Razorpay) return Promise.resolve(w.Razorpay);
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(new Error('Razorpay')));
-    s.onerror = () => reject(new Error('Razorpay'));
-    document.head.appendChild(s);
-  });
-}
-
+/** Donors send money to the organisation's account themselves, then report the transaction ID for a moderator to check. */
 function DonateForm({ c }: { c: Campaign }) {
   const t = useT();
   const { signedIn, user } = useSession();
   const router = useRouter();
   const money = useMoney();
+  const opts = useQuery({ queryKey: ['donations', 'payment-options'], queryFn: () => api<DonationOptions>('/donations/payment-options'), staleTime: 10 * 60_000 });
+  const accounts = (opts.data?.accounts ?? []).filter((a) => (DONATION_METHODS as string[]).includes(a.method));
   const [currency, setCurrency] = useState(c.currency);
   const [preset, setPreset] = useState<number | null>(c.presetAmounts[0] ?? null);
   const [custom, setCustom] = useState('');
-  const [gateway, setGateway] = useState('');
+  const [picked, setMethod] = useState<DonationMethod | null>(null);
+  const method: DonationMethod = picked ?? (accounts[0]?.method as DonationMethod | undefined) ?? 'bkash';
+  const [trx, setTrx] = useState('');
+  const [payer, setPayer] = useState('');
+  const [paidOn, setPaidOn] = useState(today);
   const [anonymous, setAnonymous] = useState(false);
   const [message, setMessage] = useState('');
   const [donor, setDonor] = useState({ name: '', email: '', phone: '' });
-  const [key, setKey] = useState(newIdempotencyKey);
-  const gws = useQuery({ queryKey: ['donations', 'gateways', currency], queryFn: () => api<GatewayInfo[]>('/donations/gateways', { query: { currency } }), staleTime: 10 * 60_000 });
-  const options = (gws.data ?? []).filter((g) => c.gateways.includes(g.name));
-  const chosen = options.find((g) => g.name === gateway) ?? options[0];
+  const [key] = useState(newIdempotencyKey);
   const presets = currency === c.currency ? c.presetAmounts : [];
   const amount = custom ? toMinor(Number(custom), currency) : (preset ?? 0);
-  const min = minimumMinor(currency);
+  const min = opts.data?.minimum[currency] ?? minimumMinor(currency);
   const guestOk = signedIn || (donor.name.trim().length >= 2 && (EMAIL_RE.test(donor.email.trim()) || PHONE_RE.test(donor.phone.trim())));
-  const valid = Number.isFinite(amount) && amount >= min && !!chosen && guestOk;
-  const pay = useMutation({
+  const trxOk = TRX_RE.test(trx.trim());
+  const valid = Number.isFinite(amount) && amount >= min && trxOk && !!paidOn && guestOk;
+  const send = useMutation({
     mutationFn: async () => {
-      const res = await api<Checkout>('/donations', {
+      const res = await api<SentDonation>('/donations', {
         method: 'POST',
         idempotencyKey: key,
         body: {
           campaignId: c.id,
           amount,
           currency,
-          gateway: chosen!.name,
+          method,
+          transactionId: trx.trim(),
+          payerAccount: payer.trim() || undefined,
+          paidOn,
           anonymous,
           message: message.trim() || undefined,
-          donorName: signedIn ? (donor.name.trim() || undefined) : donor.name.trim(),
+          donorName: signedIn ? donor.name.trim() || undefined : donor.name.trim(),
           donorEmail: donor.email.trim() || undefined,
           donorPhone: donor.phone.trim() || undefined,
         },
       });
-      const result = (status: string) => `/donate/return?donation=${res.donationId}&status=${status}&token=${encodeURIComponent(res.accessToken)}`;
-      if (res.redirectUrl) {
-        window.location.assign(res.redirectUrl);
-        return;
-      }
-      if (res.gateway === 'razorpay' && res.clientData) {
-        const Razorpay = await loadRazorpay();
-        const d = res.clientData as { keyId: string; orderId: string; amount: number; currency: string; name: string; description: string; prefill: Record<string, unknown> };
-        await new Promise<void>((resolve) => {
-          const rz = new Razorpay({
-            key: d.keyId,
-            order_id: d.orderId,
-            amount: d.amount,
-            currency: d.currency,
-            name: d.name,
-            description: d.description,
-            prefill: d.prefill,
-            handler: async (r: Record<string, string>) => {
-              await api(`/donations/${res.donationId}/razorpay/verify`, { method: 'POST', query: { token: res.accessToken }, body: r }).catch(() => undefined);
-              router.push(result('pending'));
-              resolve();
-            },
-            modal: { ondismiss: () => resolve() },
-          });
-          rz.open();
-        });
-        setKey(newIdempotencyKey());
-        return;
-      }
-      router.push(result(res.status));
+      router.push(`/donate/status?donation=${res.donationId}&token=${encodeURIComponent(res.accessToken)}`);
     },
   });
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (valid) pay.mutate();
+    if (valid) send.mutate();
   };
   const set = (k: keyof typeof donor) => (e: { target: { value: string } }) => setDonor((o) => ({ ...o, [k]: e.target.value }));
+  if (opts.isPending) return <Loading lines={3} />;
+  if (opts.error) return <ErrorState error={opts.error} onRetry={() => void opts.refetch()} />;
+  if (!accounts.length) return <p className="notice">{t('donate.noAccounts')}</p>;
   return (
-    <form className="card stack" onSubmit={onSubmit} aria-labelledby="dn-form-h">
-      <h2 id="dn-form-h" className="eyebrow">
-        {t('donate.give')}
-      </h2>
-      {c.acceptedCurrencies.length > 1 ? (
+    <form className="stack-lg" onSubmit={onSubmit} aria-labelledby="dn-form-h">
+      <PaymentAccountList accounts={accounts} steps={t('donate.steps')} none={t('donate.noAccounts')} onPick={(m) => setMethod(m as DonationMethod)} />
+      <section className="card stack">
+        <h2 id="dn-form-h" className="eyebrow">
+          {t('donate.give')}
+        </h2>
+        {c.acceptedCurrencies.length > 1 ? (
+          <label className="field">
+            <span>{t('donate.currency')}</span>
+            <select
+              className="select"
+              value={currency}
+              onChange={(e) => {
+                setCurrency(e.target.value);
+                setPreset(e.target.value === c.currency ? (c.presetAmounts[0] ?? null) : null);
+                setCustom('');
+              }}
+            >
+              {c.acceptedCurrencies.map((cur) => (
+                <option key={cur} value={cur}>
+                  {cur}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+          <legend className="small">{t('donate.amount')}</legend>
+          {presets.length ? (
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              {presets.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  className={`chip chip-btn${!custom && preset === p ? ' chip-accent' : ''}`}
+                  aria-pressed={!custom && preset === p}
+                  onClick={() => {
+                    setPreset(p);
+                    setCustom('');
+                  }}
+                >
+                  {money(p, currency)}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <input
+            className="input"
+            type="number"
+            inputMode="decimal"
+            min={min / minorFactor(currency)}
+            step={minorFactor(currency) === 1 ? 1 : 0.01}
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+            placeholder={t('donate.custom')}
+            aria-label={t('donate.custom')}
+            aria-invalid={!!custom && amount < min}
+          />
+          <span className="muted tiny">{t('donate.minimum', { amount: money(min, currency) })}</span>
+        </fieldset>
         <label className="field">
-          <span>{t('donate.currency')}</span>
-          <select
-            className="select"
-            value={currency}
-            onChange={(e) => {
-              setCurrency(e.target.value);
-              setPreset(e.target.value === c.currency ? (c.presetAmounts[0] ?? null) : null);
-              setCustom('');
-              setGateway('');
-            }}
-          >
-            {c.acceptedCurrencies.map((cur) => (
-              <option key={cur} value={cur}>
-                {cur}
+          <span>{t('pay.method')}</span>
+          <select className="select" value={method} onChange={(e) => setMethod(e.target.value as DonationMethod)}>
+            {DONATION_METHODS.map((x) => (
+              <option key={x} value={x}>
+                {methodName(x)}
               </option>
             ))}
           </select>
         </label>
-      ) : null}
-      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-        <legend className="small">{t('donate.amount')}</legend>
-        {presets.length ? (
-          <div className="row" style={{ flexWrap: 'wrap' }}>
-            {presets.map((p) => (
-              <button
-                key={p}
-                type="button"
-                className={`chip chip-btn${!custom && preset === p ? ' chip-accent' : ''}`}
-                aria-pressed={!custom && preset === p}
-                onClick={() => {
-                  setPreset(p);
-                  setCustom('');
-                }}
-              >
-                {money(p, currency)}
-              </button>
-            ))}
-          </div>
+        <label className="field">
+          <span>{t('pay.trx')}</span>
+          <input
+            className="input mono"
+            required
+            value={trx}
+            onChange={(e) => setTrx(e.target.value.toUpperCase())}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={!!trx && !trxOk}
+            aria-describedby="dn-trx-help"
+          />
+          <span id="dn-trx-help" className="muted tiny">
+            {t('pay.trxHelp')}
+          </span>
+        </label>
+        <label className="field">
+          <span>{t('pay.payer')}</span>
+          <input className="input" type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} maxLength={60} />
+        </label>
+        <label className="field">
+          <span>{t('pay.paidOn')}</span>
+          <input className="input" type="date" required value={paidOn} max={today()} onChange={(e) => setPaidOn(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>{t('donate.name')}</span>
+          <input className="input" required={!signedIn} maxLength={120} value={donor.name} onChange={set('name')} placeholder={signedIn ? (user?.name ?? t('common.optional')) : undefined} autoComplete="name" />
+        </label>
+        {!signedIn ? (
+          <>
+            <div className="row">
+              <label className="field" style={{ flex: 1, minWidth: 180 }}>
+                <span>{t('donate.email')}</span>
+                <input className="input" type="email" value={donor.email} onChange={set('email')} autoComplete="email" />
+              </label>
+              <label className="field" style={{ flex: 1, minWidth: 160 }}>
+                <span>{t('temples.phone')}</span>
+                <input className="input" type="tel" value={donor.phone} onChange={set('phone')} autoComplete="tel" />
+              </label>
+            </div>
+            <span className="muted tiny">{t('donate.guestHelp')}</span>
+          </>
         ) : null}
-        <input
-          className="input"
-          type="number"
-          inputMode="decimal"
-          min={min / minorFactor(currency)}
-          step={minorFactor(currency) === 1 ? 1 : 0.01}
-          value={custom}
-          onChange={(e) => setCustom(e.target.value)}
-          placeholder={t('donate.custom')}
-          aria-label={t('donate.custom')}
-          aria-invalid={!!custom && amount < min}
-        />
-        <span className="muted tiny">{t('donate.minimum', { amount: money(min, currency) })}</span>
-      </fieldset>
-      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
-        <legend className="small">{t('donate.gateway')}</legend>
-        {gws.isPending ? (
-          <Loading lines={1} />
-        ) : gws.error ? (
-          <ErrorState error={gws.error} onRetry={() => void gws.refetch()} />
-        ) : !options.length ? (
-          <p className="muted small">{t('donate.noGateway')}</p>
-        ) : (
-          options.map((g) => (
-            <label key={g.name} className="row" style={{ gap: 8 }}>
-              <input type="radio" name="dn-gw" checked={chosen?.name === g.name} onChange={() => setGateway(g.name)} />
-              <span>{GATEWAY_NAMES[g.name] ?? g.name}</span>
-            </label>
-          ))
-        )}
-      </fieldset>
-      <label className="field">
-        <span>{t('donate.name')}</span>
-        <input className="input" required={!signedIn} maxLength={120} value={donor.name} onChange={set('name')} placeholder={signedIn ? (user?.name ?? t('common.optional')) : undefined} autoComplete="name" />
-      </label>
-      {!signedIn ? (
-        <>
-          <div className="row">
-            <label className="field" style={{ flex: 1, minWidth: 180 }}>
-              <span>{t('donate.email')}</span>
-              <input className="input" type="email" value={donor.email} onChange={set('email')} autoComplete="email" />
-            </label>
-            <label className="field" style={{ flex: 1, minWidth: 160 }}>
-              <span>{t('temples.phone')}</span>
-              <input className="input" type="tel" value={donor.phone} onChange={set('phone')} autoComplete="tel" />
-            </label>
-          </div>
-          <span className="muted tiny">{t('donate.guestHelp')}</span>
-        </>
-      ) : null}
-      <label className="field">
-        <span>{t('donate.message')}</span>
-        <textarea className="textarea" rows={2} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('common.optional')} />
-      </label>
-      <label className="row" style={{ gap: 8 }}>
-        <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-        <span>{t('donate.anonymous')}</span>
-      </label>
-      {pay.error ? <ErrorState error={pay.error} /> : null}
-      <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={!valid || pay.isPending}>
-        {pay.isPending ? t('donate.redirecting') : `${t('donate.give')}${amount >= min ? ` ${money(amount, currency)}` : ''}`}
-      </button>
+        <label className="field">
+          <span>{t('donate.message')}</span>
+          <textarea className="textarea" rows={2} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('common.optional')} />
+        </label>
+        <label className="row" style={{ gap: 8 }}>
+          <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+          <span>{t('donate.anonymous')}</span>
+        </label>
+        {send.error ? <ErrorState error={send.error} /> : null}
+        <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={!valid || send.isPending}>
+          {send.isPending ? t('donate.sending') : `${t('donate.send')}${amount >= min ? ` ${money(amount, currency)}` : ''}`}
+        </button>
+      </section>
     </form>
   );
 }
 
-// ---------- result ----------
+// ---------- after sending ----------
 
-export function DonationReturn({ id, token, status: initial }: { id?: string; token?: string; status?: string }) {
+export function DonationStatusPage({ id, token }: { id?: string; token?: string }) {
   const t = useT();
   const money = useMoney();
-  const [polls, setPolls] = useState(0);
   const q = useQuery({
     queryKey: ['donations', 'status', id],
-    queryFn: async () => {
-      setPolls((n) => n + 1);
-      return api<Donation>(`/donations/${id}`, { query: { token } });
-    },
+    queryFn: () => api<Donation>(`/donations/${id}`, { query: { token } }),
     enabled: !!id,
-    refetchInterval: (query) => (query.state.data && isFinalDonation(query.state.data.status)) || polls > 40 ? false : 3000,
+    // A person checks it by hand, so look again now and then while the page is open.
+    refetchInterval: (query) => (query.state.data?.status === 'pending' ? 60_000 : false),
   });
-  const status: DonationStatus = q.data?.status ?? ((['pending', 'succeeded', 'failed', 'cancelled'] as const).find((s) => s === initial) ?? 'pending');
-  const msg = status === 'succeeded' ? 'donate.status.paid' : status === 'refunded' ? 'donate.status.refunded' : (`donate.status.${status}` as const);
+  const d = q.data;
+  const status = d?.status ?? 'pending';
+  const msg = status === 'succeeded' ? 'donate.status.paid' : (`donate.status.${status}` as const);
   return (
     <div className="page">
       <PageHeader title={t('donate.title')} back="/donate" />
       {!id ? (
         <ErrorState error={new Error('missing')} />
-      ) : q.error && !q.data ? (
+      ) : q.isPending ? (
+        <Loading lines={3} />
+      ) : q.error || !d ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <div className="stack-lg" style={{ alignItems: 'center', textAlign: 'center' }}>
@@ -378,15 +368,24 @@ export function DonationReturn({ id, token, status: initial }: { id?: string; to
           </span>
           <p role="status" aria-live="polite" className={`notice${status === 'succeeded' ? ' notice-success' : status === 'pending' ? '' : ' notice-error'}`}>
             {t(msg)}
+            {d.reason ? (
+              <>
+                <br />
+                {t('donate.reason', { reason: d.reason })}
+              </>
+            ) : null}
           </p>
-          {q.data ? (
-            <p>
-              <strong>{money(q.data.amount, q.data.currency)}</strong>
-              {q.data.receiptNo ? <span className="muted small"> · {q.data.receiptNo}</span> : null}
-            </p>
-          ) : null}
-          {status === 'pending' && polls > 40 ? (
-            <button type="button" className="btn btn-sm" onClick={() => void q.refetch()}>
+          <p>
+            <strong>{money(d.amount, d.currency)}</strong>
+            <span className="muted small">
+              {' '}
+              · {methodName(d.method)}
+              {d.transactionId ? <span className="mono"> {d.transactionId}</span> : null}
+            </span>
+            {d.receiptNo ? <span className="muted small"> · {d.receiptNo}</span> : null}
+          </p>
+          {status === 'pending' ? (
+            <button type="button" className="btn btn-sm" onClick={() => void q.refetch()} disabled={q.isFetching}>
               {t('donate.check')}
             </button>
           ) : null}
@@ -396,8 +395,8 @@ export function DonationReturn({ id, token, status: initial }: { id?: string; to
                 {t('donate.receipt')}
               </a>
             ) : null}
-            <Link className="btn" href="/donate">
-              {t('donate.title')}
+            <Link className="btn" href={`/donate/${d.campaignId}`}>
+              {status === 'failed' ? t('donate.again') : t('donate.title')}
             </Link>
           </div>
         </div>
@@ -436,9 +435,11 @@ function MyDonations() {
           <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
             <strong>{d.campaignTitle ? pick(d.campaignTitle, locale) : '—'}</strong>
             <span className="muted small">
-              {money(d.amount, d.currency)} · {GATEWAY_NAMES[d.gateway] ?? d.gateway} · {f.date(d.paidAt ?? d.createdAt)}
+              {money(d.amount, d.currency)} · {methodName(d.method)} · {f.date(d.paidOn ?? d.paidAt ?? d.createdAt)}
             </span>
+            {d.transactionId ? <span className="muted tiny mono">{d.transactionId}</span> : null}
             {d.receiptNo ? <span className="muted tiny">{d.receiptNo}</span> : null}
+            {d.reason ? <span className="small">{t('donate.reason', { reason: d.reason })}</span> : null}
           </span>
           <span className="stack" style={{ gap: 4, alignItems: 'flex-end' }}>
             <span className={`chip${d.status === 'succeeded' ? ' chip-success' : d.status === 'pending' ? ' chip-warn' : ' chip-danger'}`}>{t(`donate.state.${d.status}`)}</span>

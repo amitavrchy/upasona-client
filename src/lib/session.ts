@@ -17,7 +17,7 @@ export type SignIn = Tokens & { user: SessionUser; isNewUser?: boolean };
 /**
  * Tokens live in httpOnly cookies that page scripts never see. `uc_in` is a readable
  * flag (no secret) so the UI knows to show account features before the first request.
- * SameSite=Lax so the session survives the redirect back from a payment gateway.
+ * SameSite=Lax so the session survives following a link into the app from another site.
  */
 export async function setSession(tokens: Tokens) {
   const jar = await cookies();
