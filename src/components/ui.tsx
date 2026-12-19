@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
+import { isPremiumRequired } from '@/lib/premium';
 import type { MessageKey } from '@/lib/i18n';
 import { Icon } from './icons';
+import { PremiumLocked } from './premium';
 import { useT } from './locale-provider';
 import { useSession } from './session';
 
@@ -52,10 +54,12 @@ export function Loading({ lines = 3, label }: { lines?: number; label?: string }
   );
 }
 
-/** Error with a retry button; offline errors get the offline wording. */
+/** Error with a retry button; offline errors get the offline wording; premium-only features explain premium. */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useT();
   if (!error) return null;
+  // A premium-only feature: explain premium and how to get it, not a bare error.
+  if (isPremiumRequired(error)) return <PremiumLocked />;
   let message = t('common.error');
   if (error instanceof ApiError) {
     if (error.isNetwork) message = t('common.offline');
