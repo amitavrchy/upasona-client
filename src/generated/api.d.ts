@@ -1524,6 +1524,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/upasona/alarm-tones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UpasonaPublicController_alarmTones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/upasona/today": {
         parameters: {
             query?: never;
@@ -2062,6 +2078,150 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminUpasonaScheduleController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_list"];
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["AdminUpasonaAlarmToneController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminUpasonaAlarmToneController_update"];
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_bulkTransition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_restore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2700,6 +2860,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AshtangaUserController_radar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ashtanga/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AshtangaUserController_history"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4670,6 +4846,198 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminMotivationalItemController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/conduct/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyConductController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/conduct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyConductController_month"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/conduct/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MyConductController_setDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminConductItemController_list"];
+        put?: never;
+        post: operations["AdminConductItemController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminConductItemController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminConductItemController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["AdminConductItemController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminConductItemController_update"];
+        trace?: never;
+    };
+    "/admin/conduct/items/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminConductItemController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminConductItemController_bulkTransition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminConductItemController_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminConductItemController_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items/{id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminConductItemController_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conduct/items/{id}/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminConductItemController_restore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10996,6 +11364,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyPremiumController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/messaging/settings": {
         parameters: {
             query?: never;
@@ -11252,6 +11636,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventsUserController_invites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["EventsUserController_respond"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/contribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EventsUserController_contribute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{id}/rsvp": {
         parameters: {
             query?: never;
@@ -11279,6 +11711,134 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventsAdminController_invites"];
+        put?: never;
+        post: operations["EventsAdminController_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/invites/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["EventsAdminController_uninvite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/invites/{userId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EventsAdminController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/invites/{userId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EventsAdminController_rejectContribution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/invites/{userId}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EventsAdminController_record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/invites/{userId}/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EventsAdminController_waive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventsAdminController_updates"];
+        put?: never;
+        post: operations["EventsAdminController_postUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-tools/{id}/updates/{updateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["EventsAdminController_deleteUpdate"];
         options?: never;
         head?: never;
         patch?: never;
@@ -13803,6 +14363,7 @@ export interface operations {
                         end: string;
                     }[];
                     dailyMantraTime?: string | null;
+                    nightMantraTime?: string | null;
                     studyReminderTime?: string | null;
                     maxPerDay?: number;
                 };
@@ -14009,7 +14570,7 @@ export interface operations {
                      * @default campaign
                      * @enum {string}
                      */
-                    category?: "upasona" | "upasona_pre_reminder" | "missed_nudge" | "daily_mantra" | "study_reminder" | "sanskrit" | "quiz" | "festival" | "community" | "pandit_booking" | "donation" | "donation_appeal" | "membership" | "campaign";
+                    category?: "upasona" | "upasona_pre_reminder" | "missed_nudge" | "daily_mantra" | "night_mantra" | "study_reminder" | "sanskrit" | "quiz" | "festival" | "community" | "pandit_booking" | "donation" | "donation_appeal" | "membership" | "sadhay" | "onusthan" | "premium" | "campaign";
                     /** @default {} */
                     segment?: {
                         regionIds?: string[];
@@ -14120,7 +14681,7 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     /** @enum {string} */
-                    category?: "upasona" | "upasona_pre_reminder" | "missed_nudge" | "daily_mantra" | "study_reminder" | "sanskrit" | "quiz" | "festival" | "community" | "pandit_booking" | "donation" | "donation_appeal" | "membership" | "campaign";
+                    category?: "upasona" | "upasona_pre_reminder" | "missed_nudge" | "daily_mantra" | "night_mantra" | "study_reminder" | "sanskrit" | "quiz" | "festival" | "community" | "pandit_booking" | "donation" | "donation_appeal" | "membership" | "sadhay" | "onusthan" | "premium" | "campaign";
                     segment?: {
                         regionIds?: string[];
                         locales?: ("bn" | "en" | "hi" | "sa")[];
@@ -15222,6 +15783,23 @@ export interface operations {
             };
         };
     };
+    UpasonaPublicController_alarmTones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     UpasonaUserController_today: {
         parameters: {
             query?: never;
@@ -15455,9 +16033,9 @@ export interface operations {
                             start: string;
                             end: string;
                         } | null;
-                        /** @enum {string} */
-                        sound?: "conch" | "bell" | "temple_bell" | "flute" | "om" | "default";
+                        sound?: ("conch" | "bell" | "temple_bell" | "flute" | "om" | "default") | string;
                         preReminder?: boolean;
+                        preReminderMinutes?: number | null;
                         days?: number[];
                     };
                     evening?: {
@@ -15467,9 +16045,9 @@ export interface operations {
                             start: string;
                             end: string;
                         } | null;
-                        /** @enum {string} */
-                        sound?: "conch" | "bell" | "temple_bell" | "flute" | "om" | "default";
+                        sound?: ("conch" | "bell" | "temple_bell" | "flute" | "om" | "default") | string;
                         preReminder?: boolean;
+                        preReminderMinutes?: number | null;
                         days?: number[];
                     };
                     snoozeMinutes?: number;
@@ -16267,6 +16845,305 @@ export interface operations {
         };
     };
     AdminUpasonaScheduleController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                q?: string;
+                status?: "draft" | "review" | "approved" | "published" | "archived";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    audioKey: string;
+                    durationSeconds?: number | null;
+                    /** @default 0 */
+                    sortOrder?: number;
+                    /** Format: uuid */
+                    sourceId?: string | null;
+                    license: string;
+                    attribution?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_export: {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    audioKey?: string;
+                    durationSeconds?: number | null;
+                    sortOrder?: number;
+                    /** Format: uuid */
+                    sourceId?: string | null;
+                    license?: string;
+                    attribution?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rows?: {
+                        [key: string]: unknown;
+                    }[];
+                    csv?: string;
+                    /** @default false */
+                    dryRun?: boolean;
+                    defaults?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_bulkTransition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_transition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_restore: {
         parameters: {
             query?: never;
             header?: never;
@@ -17750,6 +18627,26 @@ export interface operations {
             query?: {
                 period?: "week" | "month";
                 date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AshtangaUserController_history: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -21181,7 +22078,7 @@ export interface operations {
             header?: never;
             path: {
                 date: string;
-                kind: "mantra" | "motivation";
+                kind: "mantra" | "night_mantra" | "motivation";
             };
             cookie?: never;
         };
@@ -21208,7 +22105,7 @@ export interface operations {
             header?: never;
             path: {
                 date: string;
-                kind: "mantra" | "motivation";
+                kind: "mantra" | "night_mantra" | "motivation";
             };
             cookie?: never;
         };
@@ -21229,6 +22126,7 @@ export interface operations {
                 cursor?: string;
                 q?: string;
                 status?: "draft" | "review" | "approved" | "published" | "archived";
+                slot?: "morning" | "night";
             };
             header?: never;
             path?: never;
@@ -21254,6 +22152,18 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    title?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    /**
+                     * @default morning
+                     * @enum {string}
+                     */
+                    slot?: "morning" | "night";
                     sanskrit: string;
                     transliteration?: {
                         /** @default  */
@@ -21291,6 +22201,7 @@ export interface operations {
         parameters: {
             query?: {
                 format?: "json" | "csv";
+                slot?: "morning" | "night";
             };
             header?: never;
             path?: never;
@@ -21356,6 +22267,15 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    title?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    /** @enum {string} */
+                    slot?: "morning" | "night";
                     sanskrit?: string;
                     transliteration?: {
                         /** @default  */
@@ -21824,6 +22744,395 @@ export interface operations {
         };
     };
     AdminMotivationalItemController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyConductController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyConductController_month: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyConductController_setDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    done: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                q?: string;
+                status?: "draft" | "review" | "approved" | "published" | "archived";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key: string;
+                    name: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    groupName?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    description?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    icon?: string | null;
+                    /**
+                     * @default any
+                     * @enum {string}
+                     */
+                    timeOfDay?: "morning" | "day" | "evening" | "any";
+                    /** @default 0 */
+                    sortOrder?: number;
+                    /** @default true */
+                    active?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_export: {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    groupName?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    description?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    icon?: string | null;
+                    /** @enum {string} */
+                    timeOfDay?: "morning" | "day" | "evening" | "any";
+                    sortOrder?: number;
+                    active?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rows?: {
+                        [key: string]: unknown;
+                    }[];
+                    csv?: string;
+                    /** @default false */
+                    dryRun?: boolean;
+                    defaults?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_bulkTransition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_transition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminConductItemController_restore: {
         parameters: {
             query?: never;
             header?: never;
@@ -22734,7 +24043,9 @@ export interface operations {
     };
     SanskritPublicController_courses: {
         parameters: {
-            query?: never;
+            query?: {
+                subject?: "sanskrit" | "hindi";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -23164,6 +24475,11 @@ export interface operations {
             content: {
                 "application/json": {
                     slug: string;
+                    /**
+                     * @default sanskrit
+                     * @enum {string}
+                     */
+                    subject?: "sanskrit" | "hindi";
                     title: {
                         bn: string;
                         en?: string;
@@ -23268,6 +24584,8 @@ export interface operations {
             content: {
                 "application/json": {
                     slug?: string;
+                    /** @enum {string} */
+                    subject?: "sanskrit" | "hindi";
                     title?: {
                         bn: string;
                         en?: string;
@@ -31690,6 +33008,16 @@ export interface operations {
                         online?: boolean;
                     }[];
                     city?: string | null;
+                    serviceArea?: string | null;
+                    requirements?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    /** @default [] */
+                    unavailableDates?: string[];
                     country: string;
                     /** Format: uuid */
                     regionId?: string | null;
@@ -31829,6 +33157,15 @@ export interface operations {
                         online?: boolean;
                     }[];
                     city?: string | null;
+                    serviceArea?: string | null;
+                    requirements?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    unavailableDates?: string[];
                     country?: string;
                     /** Format: uuid */
                     regionId?: string | null;
@@ -33708,6 +35045,8 @@ export interface operations {
                      * @enum {string}
                      */
                     currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                    /** @default false */
+                    uniformFee?: boolean;
                     /** @default true */
                     openForApplication?: boolean;
                     /** @default true */
@@ -33812,6 +35151,7 @@ export interface operations {
                     monthlyFee?: number;
                     /** @enum {string} */
                     currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                    uniformFee?: boolean;
                     openForApplication?: boolean;
                     active?: boolean;
                     sortOrder?: number;
@@ -34280,6 +35620,23 @@ export interface operations {
             };
         };
     };
+    MyPremiumController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     MessagingAdminController_settings: {
         parameters: {
             query?: never;
@@ -34687,7 +36044,7 @@ export interface operations {
                 to?: string;
                 templeId?: string;
                 regionId?: string;
-                kind?: "satsang" | "kirtan" | "festival" | "class" | "seva" | "retreat" | "other";
+                kind?: "sadhay" | "onusthan" | "satsang" | "kirtan" | "festival" | "class" | "seva" | "retreat" | "other";
                 lat?: number;
                 lng?: number;
                 radiusKm?: number;
@@ -34739,6 +36096,80 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsUserController_invites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsUserController_respond: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "accepted" | "declined";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsUserController_contribute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                    /** @enum {string} */
+                    method: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "cash" | "other";
+                    transactionId?: string;
+                    payerAccount?: string;
+                    /** Format: date */
+                    paidOn: string;
+                };
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -34805,6 +36236,259 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_invites: {
+        parameters: {
+            query?: {
+                contribution?: "none" | "submitted" | "confirmed" | "rejected" | "waived";
+                status?: "invited" | "accepted" | "declined";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userIds?: string[];
+                    tierIds?: string[];
+                    regionIds?: string[];
+                    allMembers?: boolean;
+                    contributionAmount?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_uninvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_rejectContribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                    /** @enum {string} */
+                    method: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "cash" | "other";
+                    transactionId?: string;
+                    payerAccount?: string;
+                    /** Format: date */
+                    paidOn: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_waive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_updates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_postUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    imageKey?: string | null;
+                    /** @default true */
+                    notify?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsAdminController_deleteUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                updateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -34906,7 +36590,7 @@ export interface operations {
                      * @default satsang
                      * @enum {string}
                      */
-                    kind?: "satsang" | "kirtan" | "festival" | "class" | "seva" | "retreat" | "other";
+                    kind?: "sadhay" | "onusthan" | "satsang" | "kirtan" | "festival" | "class" | "seva" | "retreat" | "other";
                     /** Format: uuid */
                     templeId?: string | null;
                     /** Format: uuid */
@@ -34926,6 +36610,47 @@ export interface operations {
                     onlineUrl?: string | null;
                     capacity?: number | null;
                     coverKey?: string | null;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    recurrence?: "none" | "weekly";
+                    /** Format: date */
+                    recurrenceUntil?: string | null;
+                    /** @default [] */
+                    timeline?: {
+                        /** Format: date */
+                        date?: string | null;
+                        time: string;
+                        title: {
+                            bn: string;
+                            en?: string;
+                            hi?: string;
+                            sa?: string;
+                        };
+                        description?: {
+                            /** @default  */
+                            bn?: string;
+                            en?: string;
+                            hi?: string;
+                            sa?: string;
+                        } | null;
+                    }[];
+                    /** @default false */
+                    inviteOnly?: boolean;
+                    contributionAmount?: number | null;
+                    /**
+                     * @default BDT
+                     * @enum {string}
+                     */
+                    currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                    contributionNote?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
                     /** Format: uuid */
                     sourceId?: string | null;
                     license: string;
@@ -35026,7 +36751,7 @@ export interface operations {
                         sa?: string;
                     } | null;
                     /** @enum {string} */
-                    kind?: "satsang" | "kirtan" | "festival" | "class" | "seva" | "retreat" | "other";
+                    kind?: "sadhay" | "onusthan" | "satsang" | "kirtan" | "festival" | "class" | "seva" | "retreat" | "other";
                     /** Format: uuid */
                     templeId?: string | null;
                     /** Format: uuid */
@@ -35045,6 +36770,39 @@ export interface operations {
                     onlineUrl?: string | null;
                     capacity?: number | null;
                     coverKey?: string | null;
+                    /** @enum {string} */
+                    recurrence?: "none" | "weekly";
+                    /** Format: date */
+                    recurrenceUntil?: string | null;
+                    timeline?: {
+                        /** Format: date */
+                        date?: string | null;
+                        time: string;
+                        title: {
+                            bn: string;
+                            en?: string;
+                            hi?: string;
+                            sa?: string;
+                        };
+                        description?: {
+                            /** @default  */
+                            bn?: string;
+                            en?: string;
+                            hi?: string;
+                            sa?: string;
+                        } | null;
+                    }[];
+                    inviteOnly?: boolean;
+                    contributionAmount?: number | null;
+                    /** @enum {string} */
+                    currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                    contributionNote?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
                     /** Format: uuid */
                     sourceId?: string | null;
                     license?: string;
@@ -36261,7 +38019,7 @@ export interface operations {
     VideosPublicController_list: {
         parameters: {
             query?: {
-                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "sadhay_class" | "other";
                 tradition?: "general" | "vaishnava" | "shaiva" | "shakta" | "smarta" | "advaita" | "dvaita" | "vishishtadvaita" | "other";
                 tag?: string;
                 language?: "bn" | "en" | "hi" | "sa";
@@ -36381,7 +38139,7 @@ export interface operations {
                 cursor?: string;
                 q?: string;
                 status?: "draft" | "review" | "approved" | "published" | "archived";
-                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "sadhay_class" | "other";
             };
             header?: never;
             path?: never;
@@ -36425,7 +38183,7 @@ export interface operations {
                      * @default other
                      * @enum {string}
                      */
-                    category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                    category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "sadhay_class" | "other";
                     /**
                      * @default general
                      * @enum {string}
@@ -36468,7 +38226,7 @@ export interface operations {
         parameters: {
             query?: {
                 format?: "json" | "csv";
-                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "sadhay_class" | "other";
             };
             header?: never;
             path?: never;
@@ -36549,7 +38307,7 @@ export interface operations {
                         sa?: string;
                     } | null;
                     /** @enum {string} */
-                    category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                    category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "sadhay_class" | "other";
                     /** @enum {string} */
                     tradition?: "general" | "vaishnava" | "shaiva" | "shakta" | "smarta" | "advaita" | "dvaita" | "vishishtadvaita" | "other";
                     /** @enum {string|null} */

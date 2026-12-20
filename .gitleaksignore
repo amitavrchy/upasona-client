@@ -1,2 +1,6 @@
 4cd44fd8af427644d6f4258a1e474a1c878ec9d8:.github/workflows/ci-deploy.yml:generic-api-key:134
 165ddf764fcd667d13f65dc83a2f0ceb67f1ef75:.github/workflows/ci.yml:generic-api-key:49
+# The same dev/test-only dummy MASTER_KEY in CI on the feature branches (refused when NODE_ENV=production).
+50217fa5f49981b4394d1854ae81b56670743bec:.github/workflows/ci.yml:generic-api-key:49
+69061aa5fb68c59e3384bcb424a7b7e9814d4d15:.github/workflows/ci.yml:generic-api-key:49
+6270bb4d905d91d4fb9d7507c7918b706775810b:.github/workflows/ci.yml:generic-api-key:49

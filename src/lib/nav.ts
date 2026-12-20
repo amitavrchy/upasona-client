@@ -63,7 +63,7 @@ export const HUBS: Hub[] = [
     subtitle: 'more.subtitle',
     icon: 'more',
     sections: [
-      { title: 'more.tools', items: [{ href: '/panjika', label: 'panjika.title', icon: 'calendar' }] },
+      { title: 'more.tools', items: [{ href: '/panjika', label: 'panjika.title', icon: 'calendar' }, { href: '/premium', label: 'premium.title', icon: 'premium' }] },
       {
         title: 'more.family',
         items: [
