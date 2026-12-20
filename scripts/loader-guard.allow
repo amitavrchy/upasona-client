@@ -1,0 +1,2 @@
+# Reviewed: test harness runs the inline theme/display bootstrap script.
+src/lib/display.test.ts
