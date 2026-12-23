@@ -63,7 +63,7 @@ export function EventsHome() {
       <PageHeader
         title={t('events.title')}
         subtitle={t('events.subtitle')}
-        back="/more"
+        back="/sangathan"
         actions={
           hydrated && signedIn ? (
             <Link href="/events/mine" className="btn btn-sm">
