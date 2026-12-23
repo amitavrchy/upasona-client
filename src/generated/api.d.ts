@@ -10724,6 +10724,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/membership/committee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MembershipPublicController_committee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/membership": {
         parameters: {
             query?: never;
@@ -34402,6 +34418,23 @@ export interface operations {
         };
     };
     MembershipPublicController_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipPublicController_committee: {
         parameters: {
             query?: never;
             header?: never;
