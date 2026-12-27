@@ -3,10 +3,12 @@
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { HUBS } from '@/lib/nav';
+import { Feed, Headlines, HeroMosaic, PanjikaWidget, PrinciplesBanner, Shortcuts, Vedavani } from './home/sections';
 import { Icon } from './icons';
 import { useFormat, useT } from './locale-provider';
+import { MembershipCard } from './sangathan-page';
 import { useSession } from './session';
-import { DailyMantraCard } from './daily/mantra-card';
+import { BlockHead } from './site';
 import { useStats } from './upasona/data';
 import { TodaySlots } from './upasona/today-slots';
 import { useHydrated } from './ui';
@@ -18,55 +20,57 @@ function useHour() {
   return useSyncExternalStore(noop, () => new Date().getHours(), () => 12);
 }
 
+/**
+ * Home: headlines, the principles banner, one large and two small stories, the verse of the day,
+ * then the day's practice and what's new beside a column of small widgets.
+ */
 export function TodayPage() {
   const t = useT();
-  const f = useFormat();
   const hour = useHour();
-  const { user, signedIn } = useSession();
+  const { user } = useSession();
   const greeting = hour < 11 && hour >= 4 ? t('home.greetingMorning') : hour >= 17 || hour < 4 ? t('home.greetingEvening') : t('home.greetingDay');
-  const today = useSyncExternalStore(noop, () => new Date().toDateString(), () => '');
   const practice = HUBS.find((h) => h.key === 'practice')!.sections[0]!.items;
   return (
-    <div className="page">
-      <header className="page-head">
-        <div>
-          <p className="eyebrow">{today ? f.date(today, { weekday: 'long', day: 'numeric', month: 'long' }) : t('common.today')}</p>
-          <h1>
-            {greeting}
-            {user?.name ? `, ${user.name}` : ''}
-          </h1>
+    <div className="page page-wide home">
+      <Headlines />
+      <PrinciplesBanner />
+      <HeroMosaic />
+      <Vedavani />
+      <div className="two-col">
+        <div className="col-main">
+          <section aria-labelledby="today-h">
+            <header className="home-greet">
+              <h1 id="today-h">
+                {greeting}
+                {user?.name ? `, ${user.name}` : ''}
+              </h1>
+              <StreakChip />
+            </header>
+            <TodaySlots compact />
+          </section>
+          <section aria-labelledby="practice-h">
+            <BlockHead id="practice-h" title={t('nav.practice')} href="/practice" more={t('common.more')} />
+            <div className="grid-cards grid-pairs">
+              {practice.map((p) => (
+                <Link key={p.href} href={p.href} className="card card-link tile">
+                  <span className="hub-icon" aria-hidden="true">
+                    <Icon name={p.icon} />
+                  </span>
+                  <span className="tile-label">{t(p.label)}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+          <Feed />
         </div>
-      </header>
-      {!signedIn ? (
-        <div className="notice" style={{ marginBottom: 16 }}>
-          <span>
-            {t('profile.guest')}{' '}
-            <Link href="/login?next=/">{t('common.signIn')}</Link>
-          </span>
-        </div>
-      ) : null}
-      <div className="stack-lg">
-        <section aria-labelledby="today-upasona-h" className="stack">
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2 id="today-upasona-h" className="eyebrow">
-              {t('upasona.title')}
-            </h2>
-            <StreakChip />
-          </div>
-          <TodaySlots compact />
-        </section>
-        <DailyMantraCard />
-        <section className="grid-cards" aria-label={t('nav.practice')}>
-          {practice.map((p) => (
-            <Link key={p.href} href={p.href} className="card card-link tile">
-              <span className="hub-icon" aria-hidden="true">
-                <Icon name={p.icon} />
-              </span>
-              <span className="tile-label">{t(p.label)}</span>
-              <Icon name="chevron" size={18} className="muted" />
-            </Link>
-          ))}
-        </section>
+        <aside className="col-side" aria-label={t('home.shortcuts')}>
+          <PanjikaWidget />
+          <section aria-labelledby="home-member-h">
+            <BlockHead id="home-member-h" title={t('sangathan.title')} href="/sangathan" more={t('common.open')} />
+            <MembershipCard />
+          </section>
+          <Shortcuts />
+        </aside>
       </div>
     </div>
   );

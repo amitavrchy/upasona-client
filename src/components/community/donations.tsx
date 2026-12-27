@@ -54,7 +54,7 @@ export function DonateHome() {
       <PageHeader
         title={t('donate.title')}
         subtitle={t('donate.subtitle')}
-        back="/more"
+        back="/sangathan"
         actions={
           hydrated && signedIn ? (
             <Link href="/donate/mine" className="btn btn-sm">

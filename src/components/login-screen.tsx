@@ -8,6 +8,7 @@ import { COUNTRIES, isEmail, maskDestination, safeNext, toE164 } from '@/lib/aut
 import { LanguageSelect } from './language-select';
 import { useT } from './locale-provider';
 import { notifySessionChanged } from './session';
+import { PoweredBy } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { ThemeToggle } from './theme-toggle';
 
@@ -203,6 +204,7 @@ export function LoginScreen() {
           {t('auth.guest')}
         </Link>
       </main>
+      <PoweredBy />
     </div>
   );
 }

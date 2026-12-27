@@ -41,7 +41,7 @@ export function useMembershipOptions() {
   return useQuery({ queryKey: ['membership', 'options'], queryFn: () => api<MembershipOptions>('/membership/options'), staleTime: 5 * 60_000 });
 }
 
-function useMine() {
+export function useMyMembership() {
   const { signedIn } = useSession();
   return useQuery({ queryKey: MINE_KEY, queryFn: () => api<MyMembership>('/me/membership'), enabled: signedIn });
 }
@@ -52,7 +52,7 @@ export function MembershipPage() {
   const t = useT();
   return (
     <div className="page">
-      <PageHeader title={t('member.title')} subtitle={t('member.subtitle')} back="/more" />
+      <PageHeader title={t('member.title')} subtitle={t('member.subtitle')} back="/sangathan" />
       <RequireAuth>
         <MembershipBody />
       </RequireAuth>
@@ -61,7 +61,7 @@ export function MembershipPage() {
 }
 
 function MembershipBody() {
-  const q = useMine();
+  const q = useMyMembership();
   const hydrated = useHydrated();
   if (!hydrated || q.isPending) return <Loading lines={5} />;
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
@@ -296,7 +296,7 @@ export const today = () => new Date().toISOString().slice(0, 10);
 
 function PayBody() {
   const t = useT();
-  const q = useMine();
+  const q = useMyMembership();
   const o = useMembershipOptions();
   const hydrated = useHydrated();
   if (!hydrated || q.isPending || o.isPending) return <Loading lines={5} />;

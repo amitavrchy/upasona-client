@@ -162,7 +162,7 @@ export const methodName = (m: string | null) => (m ? (METHOD_NAMES[m] ?? m) : 'â
 // ---------- events ----------
 
 export type RsvpStatus = 'going' | 'interested' | 'not_going' | 'waitlist';
-export const EVENT_KINDS = ['satsang', 'kirtan', 'festival', 'class', 'seva', 'retreat', 'other'] as const;
+export const EVENT_KINDS = ['sadhay', 'onusthan', 'satsang', 'kirtan', 'festival', 'class', 'seva', 'retreat', 'other'] as const;
 export type CommunityEvent = {
   id: string;
   slug: string;

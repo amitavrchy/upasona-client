@@ -2,9 +2,9 @@ import type { IconName } from '@/components/icons';
 import type { MessageKey } from '@/lib/i18n';
 
 export type Feature = { href: string; label: MessageKey; icon: IconName; signIn?: boolean };
-export type Hub = { key: 'practice' | 'learn' | 'listen' | 'more'; href: string; label: MessageKey; subtitle: MessageKey; icon: IconName; sections: { title?: MessageKey; items: Feature[] }[] };
+export type Hub = { key: 'practice' | 'learn' | 'listen' | 'sangathan' | 'more'; href: string; label: MessageKey; subtitle: MessageKey; icon: IconName; sections: { title?: MessageKey; items: Feature[] }[] };
 
-/** Feature routes grouped under the four hubs of the bottom bar. */
+/** Feature routes grouped under the hubs of the main menu. */
 export const HUBS: Hub[] = [
   {
     key: 'practice',
@@ -57,13 +57,31 @@ export const HUBS: Hub[] = [
     ],
   },
   {
+    key: 'sangathan',
+    href: '/sangathan',
+    label: 'nav.sangathan',
+    subtitle: 'sangathan.subtitle',
+    icon: 'sangathan',
+    sections: [
+      {
+        title: 'sangathan.manage',
+        items: [
+          { href: '/membership', label: 'member.title', icon: 'member', signIn: true },
+          { href: '/events', label: 'events.title', icon: 'events' },
+          { href: '/donate', label: 'donate.title', icon: 'donate' },
+          { href: '/forum', label: 'forum.title', icon: 'forum' },
+        ],
+      },
+    ],
+  },
+  {
     key: 'more',
     href: '/more',
     label: 'nav.more',
     subtitle: 'more.subtitle',
     icon: 'more',
     sections: [
-      { title: 'more.tools', items: [{ href: '/panjika', label: 'panjika.title', icon: 'calendar' }, { href: '/premium', label: 'premium.title', icon: 'premium' }] },
+      { title: 'more.tools', items: [{ href: '/listen', label: 'nav.listen', icon: 'listen' }, { href: '/panjika', label: 'panjika.title', icon: 'calendar' }, { href: '/premium', label: 'premium.title', icon: 'premium' }] },
       {
         title: 'more.family',
         items: [
@@ -76,10 +94,6 @@ export const HUBS: Hub[] = [
         items: [
           { href: '/temples', label: 'temples.title', icon: 'temple' },
           { href: '/pandits', label: 'pandits.title', icon: 'pandit' },
-          { href: '/membership', label: 'member.title', icon: 'member', signIn: true },
-          { href: '/donate', label: 'donate.title', icon: 'donate' },
-          { href: '/events', label: 'events.title', icon: 'events' },
-          { href: '/forum', label: 'forum.title', icon: 'forum' },
         ],
       },
       { title: 'more.settings', items: [{ href: '/profile', label: 'profile.title', icon: 'settings' }] },
@@ -90,10 +104,15 @@ export const HUBS: Hub[] = [
 export type NavItem = { key: string; href: string; label: MessageKey; icon: IconName };
 
 export const PRIMARY_NAV: NavItem[] = [{ key: 'today', href: '/', label: 'nav.today', icon: 'today' }, ...HUBS.map((h) => ({ key: h.key, href: h.href, label: h.label, icon: h.icon }))];
+/** Phones: the bottom bar holds five, so Listen is reached from More (and the menu) there. */
+export const BOTTOM_NAV: NavItem[] = PRIMARY_NAV.filter((n) => n.key !== 'listen');
 export const ACCOUNT_NAV: NavItem[] = [
   { key: 'inbox', href: '/inbox', label: 'nav.inbox', icon: 'inbox' },
   { key: 'profile', href: '/profile', label: 'nav.profile', icon: 'profile' },
 ];
+
+/** The bottom-bar item to light up: Listen pages belong to More there. */
+export const bottomKey = (current: string | null) => (current === 'listen' ? 'more' : current);
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 

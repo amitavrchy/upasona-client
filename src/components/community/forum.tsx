@@ -51,7 +51,7 @@ export function ForumHome() {
       <PageHeader
         title={t('forum.title')}
         subtitle={t('forum.subtitle')}
-        back="/more"
+        back="/sangathan"
         actions={
           hydrated && signedIn ? (
             <Link href={`/forum/new${category ? `?category=${encodeURIComponent(category)}` : ''}`} className="btn btn-sm btn-primary">

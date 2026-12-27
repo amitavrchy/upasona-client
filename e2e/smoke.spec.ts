@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const API = process.env.E2E_API_URL ?? 'http://localhost:3000';
-const PUBLIC = ['/', '/practice', '/learn', '/listen', '/more', '/upasona', '/pranayam', '/ashtanga', '/scripture', '/sanskrit', '/daily', '/library', '/panjika', '/chat', '/audio', '/videos', '/names', '/quiz', '/kids', '/temples', '/pandits', '/donate', '/events', '/forum', '/login'];
+const PUBLIC = ['/', '/practice', '/learn', '/listen', '/sangathan', '/more', '/upasona', '/pranayam', '/ashtanga', '/scripture', '/sanskrit', '/daily', '/library', '/panjika', '/chat', '/audio', '/videos', '/names', '/quiz', '/kids', '/temples', '/pandits', '/donate', '/events', '/forum', '/login'];
 const PRIVATE = ['/profile', '/inbox', '/pandits/bookings', '/events/mine', '/donate/mine', '/videos/favorites', '/forum/new', '/certificates'];
 
 /** Records uncaught errors and console errors (hydration mismatches surface here). */
@@ -54,7 +54,7 @@ test('dark mode and Bangla keep contrast', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.addInitScript(() => localStorage.setItem('upasona-locale', 'bn'));
   const problems: string[] = [];
-  for (const path of ['/', '/more', '/forum', '/events', '/videos']) {
+  for (const path of ['/', '/sangathan', '/more', '/forum', '/events', '/videos']) {
     await settle(page, path);
     expect(await page.locator('html').getAttribute('lang')).toBe('bn');
     for (const v of await a11y(page)) problems.push(`${path} ${v}`);
