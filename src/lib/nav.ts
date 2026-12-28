@@ -19,6 +19,8 @@ export const HUBS: Hub[] = [
           { href: '/pranayam', label: 'pranayam.title', icon: 'breath' },
           { href: '/ashtanga', label: 'ashtanga.title', icon: 'limbs', signIn: true },
           { href: '/daily', label: 'daily.title', icon: 'mantra' },
+          { href: '/sandhya', label: 'sandhya.title', icon: 'today' },
+          { href: '/nityakarma', label: 'nityakarma.title', icon: 'scripture' },
         ],
       },
     ],

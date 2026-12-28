@@ -10,7 +10,7 @@ offline pages and a synced outbox for personal data.
   allowed calls to the Upasona API (`UPASONA_API_URL`). The browser never talks to the API directly.
 - `src/lib` API client (types generated from `upasona-backend/docs/openapi.json`), i18n, sync engine
   (IndexedDB outbox + incremental pull), push, display preferences.
-- `public/sw.js` service worker: offline fallback, cached pages, offline audio/books.
+- `public/sw.js` service worker: offline fallback, cached pages, pictures seen before, offline audio/books.
 
 ## Run it locally
 Needs Node 22, pnpm and the API running with seed data (see `upasona-backend/README.md`).
