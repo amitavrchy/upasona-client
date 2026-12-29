@@ -686,3 +686,23 @@ html[data-kids] .page { padding-bottom: 32px; }
   .wrap, .page, .page.page-wide, .player-row, .player-panel { width: var(--site-w); max-width: none; }
   .foot-line { width: var(--site-w); }
 }
+
+/* ---- Daily conduct tracker ---- */
+.ct-grid { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.ct-grid th { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.ct-day { width: 100%; aspect-ratio: 1; max-height: 56px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.ct-day:disabled { opacity: 0.45; cursor: default; }
+.ct-day[aria-current='date'] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ct-1 { background: color-mix(in srgb, #e0a526 35%, var(--surface)); }
+.ct-2 { background: color-mix(in srgb, #e0a526 70%, var(--surface)); }
+.ct-3 { background: #3f8a4f; color: #fff; }
+.ct-ring { --p: 0%; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex: none; background: conic-gradient(var(--accent) var(--p), var(--surface-3) 0); }
+.ct-ring span { width: 50px; height: 50px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; }
+.ct-check { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+
+/* ---- Onusthan invitations and programme ---- */
+.invite-card { border: 1.5px solid color-mix(in srgb, #c9971f 70%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface)); }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--accent-soft); display: flex; flex-direction: column; gap: 14px; }
+.timeline li { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.timeline li::before { content: ''; position: absolute; left: -25px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.timeline-time { font-size: 0.8rem; font-weight: 700; color: var(--accent); }

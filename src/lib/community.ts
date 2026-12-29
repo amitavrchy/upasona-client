@@ -186,7 +186,31 @@ export type CommunityEvent = {
   interested: number;
   seatsLeft: number | null;
   myRsvp?: { status: RsvpStatus; guests: number; reminderMinutes: number | null } | null;
+  /** Onusthan: the programme, news posted on it, and the caller's invitation with its contribution. */
+  timeline?: TimelineItem[];
+  updates?: EventUpdate[];
+  myInvite?: EventInvite | null;
+  inviteOnly?: boolean;
+  contributionAmount?: number | null;
+  contributionNote?: L | null;
+  currency?: string | null;
 };
+export type TimelineItem = { date?: string | null; time: string; title: L; description?: L | null };
+export type EventUpdate = { id: string; body: L; imageUrl?: string | null; createdAt: string };
+export type InviteStatus = 'invited' | 'accepted' | 'declined';
+export type ContributionStatus = 'none' | 'submitted' | 'confirmed' | 'rejected' | 'waived';
+export type EventInvite = { status: InviteStatus; contributionAmount: number | null; contributionStatus: ContributionStatus; paidAmount?: number | null; transactionId?: string | null; reviewNote?: string | null };
+export type MyInvite = { event: Pick<CommunityEvent, 'id' | 'slug' | 'title' | 'kind' | 'startsAt' | 'endsAt' | 'venue' | 'coverUrl'> & { currency?: string | null }; invite: EventInvite; needsContribution: boolean };
+
+/** The invitee still has to pay: an amount is asked and nothing (accepted) was sent yet. */
+export const owesContribution = (i: Pick<EventInvite, 'contributionAmount' | 'contributionStatus'>) => (i.contributionAmount ?? 0) > 0 && (i.contributionStatus === 'none' || i.contributionStatus === 'rejected');
+
+/** Days / hours / minutes left until a start time (all zero once started). */
+export function countdown(target: string, now = Date.now()) {
+  const ms = Math.max(0, Date.parse(target) - now);
+  const m = Math.floor(ms / 60_000);
+  return { days: Math.floor(m / 1440), hours: Math.floor((m % 1440) / 60), minutes: m % 60 };
+}
 export type MyEvent = { rsvp: { status: RsvpStatus; guests: number }; event: Omit<CommunityEvent, 'going' | 'interested' | 'seatsLeft' | 'coverUrl'> };
 
 /** Groups events by local calendar day (YYYY-MM-DD), keeping order. */

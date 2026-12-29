@@ -2,7 +2,7 @@
 import type { LocalizedText } from './i18n';
 
 type L = Partial<LocalizedText> & { bn: string };
-export const VIDEO_CATEGORIES = ['discourse', 'guided_practice', 'pranayam', 'yoga', 'scripture', 'sanskrit', 'bhajan', 'festival', 'kids', 'other'] as const;
+export const VIDEO_CATEGORIES = ['discourse', 'guided_practice', 'pranayam', 'yoga', 'scripture', 'sanskrit', 'bhajan', 'festival', 'kids', 'sadhay_class', 'other'] as const;
 export type VideoCategory = (typeof VIDEO_CATEGORIES)[number];
 export type VideoProvider = 'upload' | 'youtube' | 'vimeo' | 'url';
 export type Video = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byDay, canCancelBooking, formatMoney, freeSlots, minimumMinor, nextVote, parseTags, ratingLabel, toMinor, tzOffset, zonedInstant } from './community';
+import { countdown, owesContribution, byDay, canCancelBooking, formatMoney, freeSlots, minimumMinor, nextVote, parseTags, ratingLabel, toMinor, tzOffset, zonedInstant } from './community';
 
 describe('timezones', () => {
   it('computes offsets and wall-clock instants', () => {
@@ -49,5 +49,19 @@ describe('helpers', () => {
     expect(parseTags('Gita, gita ,, yoga,a,bb,cc,dd,ee')).toEqual(['gita', 'yoga', 'bb', 'cc', 'dd']);
     expect(nextVote(1, 1)).toBe(0);
     expect(nextVote(0, -1)).toBe(-1);
+  });
+});
+
+describe('onusthan invites', () => {
+  it('knows when a contribution is owed', () => {
+    expect(owesContribution({ contributionAmount: 50000, contributionStatus: 'none' })).toBe(true);
+    expect(owesContribution({ contributionAmount: 50000, contributionStatus: 'rejected' })).toBe(true);
+    expect(owesContribution({ contributionAmount: 50000, contributionStatus: 'submitted' })).toBe(false);
+    expect(owesContribution({ contributionAmount: null, contributionStatus: 'none' })).toBe(false);
+  });
+  it('counts down to the start', () => {
+    const now = Date.parse('2026-12-29T00:00:00Z');
+    expect(countdown('2026-12-30T02:05:00Z', now)).toEqual({ days: 1, hours: 2, minutes: 5 });
+    expect(countdown('2026-12-28T00:00:00Z', now)).toEqual({ days: 0, hours: 0, minutes: 0 });
   });
 });

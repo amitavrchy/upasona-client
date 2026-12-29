@@ -19,6 +19,8 @@ export const HUBS: Hub[] = [
           { href: '/pranayam', label: 'pranayam.title', icon: 'breath' },
           { href: '/ashtanga', label: 'ashtanga.title', icon: 'limbs', signIn: true },
           { href: '/daily', label: 'daily.title', icon: 'mantra' },
+          { href: '/daily?slot=night', label: 'daily.night', icon: 'mantra' },
+          { href: '/tracker', label: 'tracker.title', icon: 'today', signIn: true },
           { href: '/sandhya', label: 'sandhya.title', icon: 'today' },
           { href: '/nityakarma', label: 'nityakarma.title', icon: 'scripture' },
         ],
@@ -36,6 +38,7 @@ export const HUBS: Hub[] = [
         items: [
           { href: '/scripture', label: 'scripture.title', icon: 'scripture' },
           { href: '/sanskrit', label: 'sanskrit.title', icon: 'sanskrit' },
+          { href: '/hindi', label: 'hindi.title', icon: 'sanskrit' },
           { href: '/library', label: 'library.title', icon: 'library' },
           { href: '/chat', label: 'chat.title', icon: 'chat' },
           { href: '/quiz', label: 'quiz.title', icon: 'quiz' },
@@ -54,6 +57,7 @@ export const HUBS: Hub[] = [
         items: [
           { href: '/audio', label: 'audio.title', icon: 'audio' },
           { href: '/videos', label: 'videos.title', icon: 'video' },
+          { href: '/videos?category=sadhay_class', label: 'videos.cat.sadhay_class', icon: 'video' },
         ],
       },
     ],
@@ -72,6 +76,7 @@ export const HUBS: Hub[] = [
           { href: '/events', label: 'events.title', icon: 'events' },
           { href: '/donate', label: 'donate.title', icon: 'donate' },
           { href: '/forum', label: 'forum.title', icon: 'forum' },
+          { href: '/about', label: 'about.title', icon: 'sangathan' },
         ],
       },
     ],

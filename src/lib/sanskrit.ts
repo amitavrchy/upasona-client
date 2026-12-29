@@ -2,7 +2,7 @@
 import type { LocalizedText } from './i18n';
 
 type L = Partial<LocalizedText>;
-export type Course = { id: string; slug: string; title: L; description: L | null; level: number; lessons: number; coverUrl: string | null; license?: string | null; attribution?: string | null };
+export type Course = { id: string; slug: string; subject?: 'sanskrit' | 'hindi' | null; title: L; description: L | null; level: number; lessons: number; coverUrl: string | null; license?: string | null; attribution?: string | null };
 export type LessonRef = { id: string; unitId: string; title: L; position: number; xp: number };
 export type CourseDetail = Course & { units: { id: string; title: L; position: number; lessons: LessonRef[] }[]; tests: { id: string; title: L; level: number; passingScore: number; certificate: boolean }[] };
 export type Block =

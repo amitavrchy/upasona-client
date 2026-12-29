@@ -13,16 +13,18 @@ import { CardFace, ExerciseInput, Feedback } from './exercise';
 
 // ---- /sanskrit -------------------------------------------------------------------------
 
-export function SanskritHome() {
+/** Sanskrit by default; `subject="hindi"` (/hindi) lists the Hindi lessons on the same course engine. */
+export function SanskritHome({ subject = 'sanskrit' }: { subject?: 'sanskrit' | 'hindi' }) {
   const t = useT();
   const { signedIn } = useSession();
+  const hindi = subject === 'hindi';
   return (
     <div className="page">
-      <PageHeader title={t('sanskrit.title')} subtitle={t('sanskrit.subtitle')} back="/learn" />
+      <PageHeader title={hindi ? t('hindi.title') : t('sanskrit.title')} subtitle={hindi ? t('hindi.subtitle') : t('sanskrit.subtitle')} back="/learn" />
       <div className="stack-lg">
-        <WordOfDay />
+        {hindi ? null : <WordOfDay />}
         {signedIn ? <LearnerStatus /> : null}
-        <CourseList />
+        <CourseList subject={subject} />
       </div>
     </div>
   );
@@ -102,7 +104,7 @@ function LearnerStatus() {
   );
 }
 
-function CourseList() {
+function CourseList({ subject }: { subject: 'sanskrit' | 'hindi' }) {
   const t = useT();
   const f = useFormat();
   const locale = useLocale();
@@ -111,10 +113,11 @@ function CourseList() {
   const p = useLearnProgress();
   if (!hydrated || q.isPending) return <Loading lines={3} />;
   if (q.error) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
-  if (!q.data.length) return <Empty />;
+  const courses = q.data.filter((c) => (c.subject ?? 'sanskrit') === subject);
+  if (!courses.length) return <Empty />;
   return (
     <ul className="grid-cards" style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-label={t('sanskrit.courses')}>
-      {q.data.map((c) => {
+      {courses.map((c) => {
         const mine = p.data?.courses.find((x) => x.courseId === c.id);
         return (
           <li key={c.id}>

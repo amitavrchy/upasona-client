@@ -11,6 +11,7 @@ import { useFormat, useLocale, useT } from '../locale-provider';
 import { useSession } from '../session';
 import { Empty, ErrorState, Loading, PageHeader, RequireAuth, SignInPrompt, useHydrated } from '../ui';
 import { MapView } from './map-view';
+import { InviteBox, MyInvites, TimelineSection, UpdatesSection } from './onusthan';
 import { useGeo } from './temples';
 
 const PAGE = 20;
@@ -193,9 +194,12 @@ export function EventDetail({ id }: { id: string }) {
               ) : null}
             </div>
           </section>
-          {!e.cancelledAt && !eventEnded(e) ? signedIn ? <RsvpBox e={e} /> : <SignInPrompt message="events.signInToRsvp" /> : null}
+          {e.myInvite ? <InviteBox e={e} ended={eventEnded(e)} /> : null}
+          {!e.myInvite && !e.cancelledAt && !eventEnded(e) ? signedIn ? <RsvpBox e={e} /> : <SignInPrompt message="events.signInToRsvp" /> : null}
           {eventEnded(e) ? <p className="muted">{t('events.ended')}</p> : null}
           {e.description ? <p style={{ whiteSpace: 'pre-line' }}>{pick(e.description, locale)}</p> : null}
+          {e.timeline?.length ? <TimelineSection items={e.timeline} /> : null}
+          {e.updates?.length ? <UpdatesSection updates={e.updates} /> : null}
           {points.length ? <MapView center={[points[0].lat, points[0].lng]} zoom={14} points={points} label={t('temples.map')} height={220} /> : null}
         </div>
       )}
@@ -272,7 +276,10 @@ export function MyEventsPage() {
     <div className="page">
       <PageHeader title={t('events.mine')} back="/events" />
       <RequireAuth>
-        <MyEvents />
+        <div className="stack-lg">
+          <MyInvites />
+          <MyEvents />
+        </div>
       </RequireAuth>
     </div>
   );
