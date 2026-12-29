@@ -12,6 +12,7 @@ describe('navigation', () => {
   it('lights up the hub of a feature page', () => {
     expect(activeNav('/')).toBe('today');
     expect(activeNav('/pranayam/anulom')).toBe('practice');
+    for (const p of ['/sandhya', '/nityakarma']) expect(activeNav(p)).toBe('practice');
     expect(activeNav('/scripture/gita/2')).toBe('learn');
     expect(activeNav('/audio')).toBe('listen');
     expect(bottomKey(activeNav('/audio'))).toBe('more');

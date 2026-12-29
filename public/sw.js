@@ -1,15 +1,18 @@
 /* Upasona service worker: offline shell, static asset cache and the offline fallback page.
  * API responses are never cached here (they carry account data); React Query keeps the last
  * good data in IndexedDB instead. Audio and books saved for offline live in the
- * "upasona-media" cache, written by the app and served from here. */
+ * "upasona-media" cache, written by the app and served from here. Pictures already seen are
+ * kept too and shown again when there is no internet. */
 const VERSION = 'v1';
 const SHELL = `upasona-shell-${VERSION}`;
 const STATIC = `upasona-static-${VERSION}`;
 const PAGES = `upasona-pages-${VERSION}`;
+const IMAGES = `upasona-images-${VERSION}`;
 const MEDIA = 'upasona-media';
 const OFFLINE_URL = '/offline';
 const PRECACHE = [OFFLINE_URL, '/manifest.webmanifest', '/icons/icon-192.png', '/icons/badge-96.png'];
 const MAX_PAGES = 60;
+const MAX_IMAGES = 150;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -32,7 +35,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([SHELL, STATIC, PAGES, MEDIA]);
+      const keep = new Set([SHELL, STATIC, PAGES, IMAGES, MEDIA]);
       for (const key of await caches.keys()) if (!keep.has(key)) await caches.delete(key);
       if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
       await self.clients.claim();
@@ -75,6 +78,38 @@ async function handleStatic(req) {
   return res;
 }
 
+/** The picture's address without its short-lived signature, so a new link finds the same copy. */
+function imageKey(url) {
+  return /[?&](x-amz-|x-goog-|signature|expires|token|sig)/i.test(url.search) ? url.origin + url.pathname : url.href;
+}
+
+/** Pictures: network first (the browser's own cache answers when it can), then the copy seen before. */
+async function handleImage(event, url) {
+  const key = imageKey(url);
+  try {
+    const res = await fetch(event.request);
+    // Pictures from the file store are "opaque": their status cannot be read here.
+    if (res.ok || res.type === 'opaque') {
+      const copy = res.clone();
+      event.waitUntil(
+        caches
+          .open(IMAGES)
+          .then((c) => c.put(key, copy))
+          .then(() => trim(IMAGES, MAX_IMAGES))
+          .catch(() => undefined),
+      );
+    }
+    return res;
+  } catch (err) {
+    const saved = await caches.match(key, { cacheName: IMAGES });
+    if (saved) return saved;
+    throw err;
+  }
+}
+
+/** Map tiles (/z/x/y.png) are left out: a map would push every other picture out. */
+const isMapTile = (url) => /\/\d+\/\d+\/\d+(@\dx)?\.(png|jpe?g|webp)$/i.test(url.pathname);
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -85,7 +120,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(caches.match(req, { cacheName: MEDIA, ignoreSearch: false }).then((hit) => hit || fetch(req)));
     return;
   }
-  if (url.origin !== self.location.origin) return;
+  const own = url.origin === self.location.origin;
+  if (req.destination === 'image' && /^https?:$/.test(url.protocol) && !isMapTile(url) && !(own && /^\/(api|icons|_next)\//.test(url.pathname))) {
+    event.respondWith(handleImage(event, url));
+    return;
+  }
+  if (!own) return;
   if (url.pathname.startsWith('/api/')) return;
 
   if (req.mode === 'navigate') {
@@ -99,8 +139,8 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
-  // Sign-out: forget cached pages from the previous session.
-  if (event.data === 'CLEAR_PAGES') event.waitUntil(caches.delete(PAGES));
+  // Sign-out: forget cached pages and pictures from the previous session.
+  if (event.data === 'CLEAR_PAGES') event.waitUntil(Promise.all([caches.delete(PAGES), caches.delete(IMAGES)]));
 });
 
 // ---- Push notifications (FCM web push; no Firebase code needed in the worker) ------------
