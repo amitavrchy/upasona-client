@@ -14,7 +14,12 @@ vi.mock('next/headers', () => ({
   }),
 }));
 
-const { COOKIE, clearSession, refreshSession, setSession, signInWith } = await import('./session');
+const { COOKIE, SESSION_MAX_AGE, clearSession, refreshSession, setSession, signInWith } = await import('./session');
+const { resetRefreshCache } = await import('./refresh');
+const { POST: logout } = await import('@/app/api/auth/logout/route');
+const { POST: refreshRoute } = await import('@/app/api/auth/refresh/route');
+const { POST: otpRequest } = await import('@/app/api/auth/otp-request/route');
+const { POST: otpVerify } = await import('@/app/api/auth/otp-verify/route');
 const { GET: proxy, POST: proxyPost } = await import('@/app/api/proxy/[...path]/route');
 
 type Call = { url: string; init: RequestInit };
@@ -23,6 +28,7 @@ let responder: (url: string, init: RequestInit) => Response | Promise<Response>;
 
 beforeEach(() => {
   jar.clear();
+  resetRefreshCache();
   calls = [];
   responder = () => Response.json({});
   vi.stubGlobal(
@@ -47,25 +53,55 @@ describe('session cookies', () => {
   it('stores tokens httpOnly with a readable signed-in flag', async () => {
     await setSession({ accessToken: 'a1', refreshToken: 'r1', expiresIn: 900 });
     expect(jar.get(COOKIE.access)).toMatchObject({ value: 'a1', opts: { httpOnly: true, maxAge: 870, sameSite: 'lax' } });
-    expect(jar.get(COOKIE.refresh)?.opts).toMatchObject({ httpOnly: true });
-    expect(jar.get(COOKIE.signedIn)).toMatchObject({ value: '1', opts: { httpOnly: false } });
+    expect(SESSION_MAX_AGE).toBe(31536000);
+    expect(jar.get(COOKIE.refresh)?.opts).toMatchObject({ httpOnly: true, maxAge: 31536000, path: '/' });
+    expect(jar.get(COOKIE.signedIn)).toMatchObject({ value: '1', opts: { httpOnly: false, maxAge: 31536000 } });
     await clearSession();
     expect(jar.size).toBe(0);
   });
 
   it('refreshes with the refresh cookie and clears the session when refused', async () => {
-    expect(await refreshSession()).toBeNull();
+    expect(await refreshSession()).toEqual({ status: 'ended' });
     expect(calls).toHaveLength(0);
 
     jar.set(COOKIE.refresh, { value: 'r1' });
     responder = () => Response.json({ accessToken: 'a2', refreshToken: 'r2' });
-    expect(await refreshSession()).toBe('a2');
+    expect(await refreshSession()).toMatchObject({ status: 'ok', tokens: { accessToken: 'a2' } });
     expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ refreshToken: 'r1' });
-    expect(jar.get(COOKIE.refresh)?.value).toBe('r2');
+    expect(jar.get(COOKIE.refresh)).toMatchObject({ value: 'r2', opts: { maxAge: 31536000 } });
+    expect(jar.get(COOKIE.signedIn)?.opts).toMatchObject({ maxAge: 31536000 });
 
     responder = () => new Response(null, { status: 401 });
-    expect(await refreshSession()).toBeNull();
+    expect(await refreshSession()).toEqual({ status: 'ended' });
     expect(jar.size).toBe(0);
+  });
+
+  it('keeps the session when the API is unreachable', async () => {
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    jar.set(COOKIE.signedIn, { value: '1' });
+    responder = () => new Response(null, { status: 503 });
+    expect(await refreshSession()).toEqual({ status: 'unavailable' });
+    responder = () => {
+      throw new TypeError('fetch failed');
+    };
+    expect(await refreshSession()).toEqual({ status: 'unavailable' });
+    expect(jar.get(COOKIE.refresh)?.value).toBe('r1');
+    expect(jar.has(COOKIE.signedIn)).toBe(true);
+  });
+
+  it('shares one refresh between concurrent requests (rotation-safe)', async () => {
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    responder = async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      return Response.json({ accessToken: 'a2', refreshToken: 'r2', expiresIn: 900 });
+    };
+    const out = await Promise.all([refreshSession(), refreshSession(), refreshSession()]);
+    expect(out.every((o) => o.status === 'ok')).toBe(true);
+    expect(calls).toHaveLength(1);
+    // A request that still carried the old token right after the rotation gets the same pair.
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    expect(await refreshSession()).toMatchObject({ status: 'ok', tokens: { refreshToken: 'r2' } });
+    expect(calls).toHaveLength(1);
   });
 
   it('opens a session from a sign-in and never returns the tokens to the page', async () => {
@@ -133,10 +169,76 @@ describe('proxy route', () => {
     expect(jar.size).toBe(0);
   });
 
+  it('refreshes before forwarding when the access cookie has lapsed', async () => {
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    responder = (url, init) => {
+      if (url.endsWith('/auth/refresh')) return Response.json({ accessToken: 'new', refreshToken: 'r2', expiresIn: 900 });
+      return Response.json({ auth: (init.headers as Headers).get('authorization') });
+    };
+    const res = await proxy(req('http://web/api/proxy/me'), ctx('me'));
+    expect(await res.json()).toEqual({ auth: 'Bearer new' });
+    expect(jar.get(COOKIE.refresh)).toMatchObject({ value: 'r2', opts: { maxAge: 31536000 } });
+  });
+
+  it('keeps the session and answers 503 when the refresh cannot reach the API', async () => {
+    jar.set(COOKIE.access, { value: 'old' });
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    responder = (url) => (url.endsWith('/auth/refresh') ? new Response(null, { status: 502 }) : new Response(null, { status: 401 }));
+    const res = await proxy(req('http://web/api/proxy/me'), ctx('me'));
+    expect(res.status).toBe(503);
+    expect(jar.get(COOKIE.refresh)?.value).toBe('r1');
+  });
+
   it('lets guests through without a token', async () => {
     responder = () => Response.json([]);
     const res = await proxy(req('http://web/api/proxy/scripture/texts'), ctx('scripture', 'texts'));
     expect(res.status).toBe(200);
     expect((calls[0]!.init.headers as Headers).get('authorization')).toBeNull();
+  });
+});
+
+describe('auth routes', () => {
+  it('sends and verifies email codes only, never SMS', async () => {
+    const post = (body: unknown) => new Request('http://web/api/auth/otp', { method: 'POST', body: JSON.stringify(body) });
+    expect((await otpRequest(post({ channel: 'sms', destination: '+8801712345678' }))).status).toBe(400);
+    expect((await otpVerify(post({ channel: 'sms', destination: '+8801712345678', code: '123456' }))).status).toBe(400);
+    expect(calls).toHaveLength(0);
+    responder = () => Response.json({ expiresIn: 600 });
+    expect((await otpRequest(post({ channel: 'email', destination: 'a@b.co' }))).status).toBe(200);
+    expect(calls[0]!.url).toBe('http://localhost:3000/auth/otp/request');
+  });
+
+  it('logout revokes the refresh token at the API and clears every auth cookie', async () => {
+    jar.set(COOKIE.access, { value: 'a1' });
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    jar.set(COOKIE.signedIn, { value: '1' });
+    const res = await logout(new Request('http://web/api/auth/logout', { method: 'POST' }));
+    expect(res.status).toBe(204);
+    expect(calls[0]!.url).toBe('http://localhost:3000/auth/logout');
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ refreshToken: 'r1' });
+    expect(jar.size).toBe(0);
+  });
+
+  it('logout still clears cookies when the API is down', async () => {
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    jar.set(COOKIE.signedIn, { value: '1' });
+    responder = () => {
+      throw new TypeError('fetch failed');
+    };
+    expect((await logout(new Request('http://web/api/auth/logout', { method: 'POST' }))).status).toBe(204);
+    expect(jar.size).toBe(0);
+  });
+
+  it('silent refresh route renews cookies or reports the ended session', async () => {
+    expect((await refreshRoute()).status).toBe(401);
+    jar.set(COOKIE.refresh, { value: 'r1' });
+    responder = () => Response.json({ accessToken: 'a2', refreshToken: 'r2', expiresIn: 900 });
+    expect((await refreshRoute()).status).toBe(204);
+    expect(jar.get(COOKIE.refresh)).toMatchObject({ value: 'r2', opts: { maxAge: 31536000 } });
+    responder = () => new Response(null, { status: 401 });
+    const ended = await refreshRoute();
+    expect(ended.status).toBe(401);
+    expect(await ended.json()).toMatchObject({ errorCode: 'session_ended' });
+    expect(jar.size).toBe(0);
   });
 });

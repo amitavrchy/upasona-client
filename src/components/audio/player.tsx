@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api } from '@/lib/api';
 import { nextIndex, playSeconds, prevIndex, shuffled, toQueueItem, type QueueItem, type Repeat, type TrackDetail } from '@/lib/audio';
 import { pick } from '@/lib/i18n';
+import { PRODUCT } from '@/lib/brand';
 import { useLocale } from '../locale-provider';
 import { offlineUrl } from './offline';
 
@@ -257,8 +258,8 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const ms = navigator.mediaSession;
     ms.metadata = new MediaMetadata({
       title: pick(current.title, locale),
-      artist: current.artist ?? 'Upasona',
-      album: 'Upasona',
+      artist: current.artist ?? PRODUCT,
+      album: PRODUCT,
       artwork: [{ src: current.coverUrl || '/icons/icon-192.png', sizes: '192x192' }],
     });
     const set = (a: MediaSessionAction, h: MediaSessionActionHandler | null) => {

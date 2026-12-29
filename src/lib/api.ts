@@ -1,9 +1,12 @@
 import type { paths } from '@/generated/api';
+import { hasSessionFlag } from './auth';
 
 /**
  * Browser API client. Every call goes through the same-origin BFF (`/api/proxy/*`), which
- * adds the access token from the httpOnly cookie and refreshes it once on a 401. Guests call
- * the same routes without a token and get public content.
+ * adds the access token from the httpOnly cookie and refreshes it when it has lapsed. A 401
+ * that still reaches a signed-in browser triggers one shared silent refresh and a retry, so
+ * the user is never sent to sign in while the refresh token is good. Guests call the same
+ * routes without a token and get public content.
  */
 
 export class ApiError extends Error {
@@ -101,16 +104,44 @@ function headersFor(opts: ApiOptions) {
   return { ...h, ...opts.headers };
 }
 
+function send(path: string, opts: ApiOptions) {
+  return fetch(`/api/proxy${path}${queryString(opts.query)}`, {
+    method: opts.method ?? (opts.body === undefined ? 'GET' : 'POST'),
+    headers: headersFor(opts),
+    body: opts.body === undefined ? undefined : opts.body instanceof FormData ? opts.body : JSON.stringify(opts.body),
+    signal: opts.signal,
+    credentials: 'same-origin',
+  });
+}
+
+export type RefreshResult = 'ok' | 'ended' | 'unavailable';
+let refreshing: Promise<RefreshResult> | null = null;
+
+/** One silent refresh for every caller that asks while it runs. */
+export function refreshNow(): Promise<RefreshResult> {
+  refreshing ??= fetch('/api/auth/refresh', { method: 'POST', credentials: 'same-origin' })
+    .then((r): RefreshResult => (r.ok ? 'ok' : r.status === 401 || r.status === 403 ? 'ended' : 'unavailable'))
+    .catch((): RefreshResult => 'unavailable')
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+const signedInHere = () => typeof document !== 'undefined' && hasSessionFlag(document.cookie);
+
 /** Raw fetch through the proxy; throws ApiError(0) when the network is down. */
 export async function apiFetch(path: string, opts: ApiOptions = {}): Promise<Response> {
   try {
-    return await fetch(`/api/proxy${path}${queryString(opts.query)}`, {
-      method: opts.method ?? (opts.body === undefined ? 'GET' : 'POST'),
-      headers: headersFor(opts),
-      body: opts.body === undefined ? undefined : opts.body instanceof FormData ? opts.body : JSON.stringify(opts.body),
-      signal: opts.signal,
-      credentials: 'same-origin',
-    });
+    const res = await send(path, opts);
+    if (res.status !== 401 || !signedInHere()) return res;
+    const body = (await res.clone().json().catch(() => null)) as { errorCode?: string } | null;
+    // The BFF already tried the refresh token and the API refused it.
+    if (body?.errorCode === 'session_ended') return res;
+    const refreshed = await refreshNow();
+    if (refreshed === 'ended') return Response.json({ statusCode: 401, message: 'Your session has ended. Sign in again.', errorCode: 'session_ended' }, { status: 401 });
+    if (refreshed !== 'ok') return res;
+    return await send(path, opts);
   } catch (e) {
     if ((e as Error)?.name === 'AbortError') throw e;
     throw new ApiError(0, messageOf(null, 0));

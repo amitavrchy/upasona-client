@@ -126,6 +126,8 @@ const under = (path: string, href: string) => path === href || path.startsWith(`
 /** Which primary/account nav item a path belongs to (feature pages light up their hub). */
 export function activeNav(pathname: string): string | null {
   if (pathname === '/') return 'today';
+  // Staff tools are reached from the Songothon page.
+  if (under(pathname, '/manage')) return 'sangathan';
   for (const n of ACCOUNT_NAV) if (under(pathname, n.href)) return n.key;
   for (const h of HUBS) {
     if (under(pathname, h.href)) return h.key;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasSessionFlag, isEmail, maskDestination, safeNext, toE164 } from './auth';
+import { hasSessionFlag, isEmail, isEmailOtpBody, maskDestination, safeNext, socialProviders } from './auth';
 
 describe('auth helpers', () => {
   it('reads the signed-in flag cookie', () => {
@@ -24,18 +24,22 @@ describe('auth helpers', () => {
     expect(isEmail('a@b')).toBe(false);
   });
 
-  it('normalises phone numbers to E.164', () => {
-    expect(toE164('01712-345678', '+880')).toBe('+8801712345678');
-    expect(toE164('০১৭১২৩৪৫৬৭৮', '+880')).toBe('+8801712345678');
-    expect(toE164('98765 43210', '+91')).toBe('+919876543210');
-    expect(toE164('०९८७६५४३२१०', '+91')).toBe('+919876543210');
-    expect(toE164('0044 7700 900123', '+880')).toBe('+447700900123');
-    expect(toE164('+1 (415) 555-0100', '+880')).toBe('+14155550100');
-    expect(toE164('123', '+880')).toBeNull();
+  it('accepts only email one-time-code requests', () => {
+    expect(isEmailOtpBody({ channel: 'email', destination: 'a@b.co' })).toBe(true);
+    expect(isEmailOtpBody({ channel: 'sms', destination: '+8801712345678' })).toBe(false);
+    expect(isEmailOtpBody({ channel: 'email', destination: '+8801712345678' })).toBe(false);
+    expect(isEmailOtpBody({ destination: 'a@b.co' })).toBe(false);
+    expect(isEmailOtpBody(null)).toBe(false);
+  });
+
+  it('hides Google/Apple sign-in unless configured', () => {
+    expect(socialProviders({})).toEqual({ google: null, apple: null });
+    expect(socialProviders({ google: '', apple: '   ' })).toEqual({ google: null, apple: null });
+    expect(socialProviders({ google: ' g.apps ', apple: 'com.x' })).toEqual({ google: 'g.apps', apple: 'com.x' });
   });
 
   it('masks destinations', () => {
     expect(maskDestination('devotee@example.com')).toBe('de•••••@example.com');
-    expect(maskDestination('+8801712345678')).toBe('+880•••••••678');
+    expect(maskDestination('ab@x.org')).toBe('ab•@x.org');
   });
 });

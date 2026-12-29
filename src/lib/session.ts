@@ -1,30 +1,22 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
+import { API_URL, COOKIE, refreshTokens, sessionCookies, type RefreshOutcome, type Tokens } from './refresh';
 import { visitorIpHeaders } from './visitor-ip';
 
-/** Backend base URL, server-side only (the browser talks to /api/proxy). */
-export const API_URL = (process.env.UPASONA_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+export { API_URL, COOKIE, SESSION_MAX_AGE, type Tokens } from './refresh';
 
-export const COOKIE = { access: 'uc_at', refresh: 'uc_rt', signedIn: 'uc_in' } as const;
-
-const secure = process.env.NODE_ENV === 'production';
-const base = { httpOnly: true, secure, sameSite: 'lax' as const, path: '/' };
-const MONTH = 60 * 60 * 24 * 30;
-
-export type Tokens = { accessToken: string; refreshToken: string; expiresIn?: number };
 export type SessionUser = { id: string; role: string; name: string | null; email: string | null; phone?: string | null };
 export type SignIn = Tokens & { user: SessionUser; isNewUser?: boolean };
 
 /**
  * Tokens live in httpOnly cookies that page scripts never see. `uc_in` is a readable
  * flag (no secret) so the UI knows to show account features before the first request.
- * SameSite=Lax so the session survives following a link into the app from another site.
+ * The refresh token and flag last a year from the latest refresh, so a user stays signed in
+ * until they sign out. SameSite=Lax so the session survives following a link into the app.
  */
 export async function setSession(tokens: Tokens) {
   const jar = await cookies();
-  jar.set(COOKIE.access, tokens.accessToken, { ...base, maxAge: Math.max(60, (tokens.expiresIn ?? 900) - 30) });
-  jar.set(COOKIE.refresh, tokens.refreshToken, { ...base, maxAge: MONTH });
-  jar.set(COOKIE.signedIn, '1', { ...base, httpOnly: false, maxAge: MONTH });
+  for (const [name, value, opts] of sessionCookies(tokens)) jar.set(name, value, opts);
 }
 
 export async function clearSession() {
@@ -37,24 +29,18 @@ export async function visitorHeaders() {
   return visitorIpHeaders(await headers());
 }
 
-/** Exchange the refresh cookie for a new pair; null when the session is over. */
-export async function refreshSession(): Promise<string | null> {
+/**
+ * Exchange the refresh cookie for a new pair (shared with concurrent requests). Clears the
+ * session only when the API refuses the token; an unreachable API keeps it for a later try.
+ */
+export async function refreshSession(): Promise<RefreshOutcome> {
   const jar = await cookies();
   const refreshToken = jar.get(COOKIE.refresh)?.value;
-  if (!refreshToken) return null;
-  const res = await fetch(`${API_URL}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(await visitorHeaders()) },
-    body: JSON.stringify({ refreshToken }),
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    await clearSession();
-    return null;
-  }
-  const tokens = (await res.json()) as Tokens;
-  await setSession(tokens);
-  return tokens.accessToken;
+  if (!refreshToken) return { status: 'ended' };
+  const outcome = await refreshTokens(refreshToken, await visitorHeaders());
+  if (outcome.status === 'ok') await setSession(outcome.tokens);
+  else if (outcome.status === 'ended') await clearSession();
+  return outcome;
 }
 
 /** Forward a sign-in request to the API and open a session from its tokens. */

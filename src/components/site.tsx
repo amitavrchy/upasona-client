@@ -84,6 +84,18 @@ export function OrgMark({ className = '' }: { className?: string }) {
   );
 }
 
+/** Privacy Policy and Terms of Service links (footer and the sign-in screen). */
+export function LegalLinks({ className = '' }: { className?: string }) {
+  const t = useT();
+  return (
+    <nav className={`legal-links ${className}`} aria-label={t('legal.links')}>
+      <Link href="/privacy">{t('legal.privacy')}</Link>
+      <span aria-hidden="true">·</span>
+      <Link href="/terms">{t('legal.terms')}</Link>
+    </nav>
+  );
+}
+
 /** Foot of every page: who runs this, the sections, how to reach them, and the powered-by line. */
 export function SiteFooter() {
   const t = useT();
@@ -121,7 +133,10 @@ export function SiteFooter() {
           </section>
         ) : null}
       </div>
-      <PoweredBy className="foot-line" />
+      <div className="foot-line stack" style={{ gap: 8 }}>
+        <LegalLinks />
+        <PoweredBy />
+      </div>
     </footer>
   );
 }
