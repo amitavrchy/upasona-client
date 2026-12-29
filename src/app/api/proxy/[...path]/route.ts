@@ -6,7 +6,7 @@ import { visitorIpHeaders } from '@/lib/visitor-ip';
 
 /**
  * Backend-for-frontend: forwards /api/proxy/<path> to the API with the access token from
- * the httpOnly cookie, refreshing once on 401. Guests pass through without a token (the API
+ * the httpOnly cookie, refreshing first when the access cookie has lapsed and once on 401. Guests pass through without a token (the API
  * serves public content and answers 401 for account routes). Auth routes and the admin API
  * are not reachable from here, except the few staff tools the mobile app also has (the API
  * still checks the caller's role). Response bodies stream, so chat SSE arrives as it is written.
@@ -35,21 +35,28 @@ async function forward(request: NextRequest, path: string, token: string | undef
   });
 }
 
+const sessionEnded = () => Response.json({ statusCode: 401, message: 'Your session has ended. Sign in again.', errorCode: 'session_ended' }, { status: 401 });
+
 async function handle(request: NextRequest, ctx: RouteContext<'/api/proxy/[...path]'>) {
   const path = (await ctx.params).path.map(encodeURIComponent).join('/');
   if (BLOCKED.some((re) => re.test(path)) && !isStaffApiRoute(request.method, path)) return Response.json({ statusCode: 404, message: 'Not found' }, { status: 404 });
   const jar = await cookies();
   const hadSession = jar.has(COOKIE.refresh);
   let token = jar.get(COOKIE.access)?.value;
-  if (!token && hadSession) token = (await refreshSession()) ?? undefined;
+  if (!token && hadSession) {
+    const r = await refreshSession();
+    if (r.status === 'ok') token = r.tokens.accessToken;
+  }
   let res = await forward(request, path, token);
   if (res.status === 401 && hadSession) {
-    const fresh = await refreshSession();
-    if (!fresh) {
+    const r = await refreshSession();
+    if (r.status === 'ended') return sessionEnded();
+    if (r.status === 'unavailable') return Response.json({ statusCode: 503, message: 'Could not reach the server. Try again.', errorCode: 'refresh_unavailable' }, { status: 503, headers: { 'retry-after': '5' } });
+    res = await forward(request, path, r.tokens.accessToken);
+    if (res.status === 401) {
       await clearSession();
-      return Response.json({ statusCode: 401, message: 'Your session has ended. Sign in again.', errorCode: 'session_ended' }, { status: 401 });
+      return sessionEnded();
     }
-    res = await forward(request, path, fresh);
   }
   const out = new Headers();
   for (const h of ['content-type', 'content-disposition', 'retry-after', 'cache-control', 'location']) {

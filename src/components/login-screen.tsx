@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import logo from '../../public/logo.svg';
-import { COUNTRIES, isEmail, maskDestination, safeNext, toE164 } from '@/lib/auth';
+import { isEmail, maskDestination, safeNext } from '@/lib/auth';
 import { LanguageSelect } from './language-select';
 import { useT } from './locale-provider';
 import { notifySessionChanged } from './session';
@@ -13,8 +13,8 @@ import { LegalLinks, OrgMark, PoweredBy } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { ThemeToggle } from './theme-toggle';
 
-type Channel = 'email' | 'sms';
-type Sent = { channel: Channel; destination: string; at: number };
+/** Email is the only sign-in channel: there is no SMS provider. */
+type Sent = { destination: string; at: number };
 
 async function post(path: string, body: unknown, locale?: string) {
   const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(locale ? { 'Accept-Language': locale } : {}) }, body: JSON.stringify(body) });
@@ -35,10 +35,7 @@ export function LoginScreen() {
   const params = useSearchParams();
   const next = safeNext(params.get('next'));
 
-  const [channel, setChannel] = useState<Channel>('email');
   const [email, setEmail] = useState('');
-  const [dial, setDial] = useState(COUNTRIES[0]!.dial);
-  const [phone, setPhone] = useState('');
   const [sent, setSent] = useState<Sent | null>(null);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
@@ -71,13 +68,12 @@ export function LoginScreen() {
   async function requestCode(e?: FormEvent) {
     e?.preventDefault();
     setError(null);
-    const destination = channel === 'email' ? email.trim().toLowerCase() : toE164(phone, dial);
-    if (channel === 'email' && !isEmail(email)) return setError(t('auth.invalidEmail'));
-    if (channel === 'sms' && !destination) return setError(t('auth.invalidPhone'));
+    const destination = (sent?.destination ?? email).trim().toLowerCase();
+    if (!isEmail(destination)) return setError(t('auth.invalidEmail'));
     setBusy(true);
     try {
-      await post('/api/auth/otp-request', { channel, destination }, lang);
-      setSent({ channel, destination: destination!, at: Date.now() });
+      await post('/api/auth/otp-request', { channel: 'email', destination }, lang);
+      setSent({ destination, at: Date.now() });
       setNow(Date.now());
       setCode('');
     } catch (err) {
@@ -95,7 +91,7 @@ export function LoginScreen() {
     if (digits.length !== 6) return setError(t('auth.invalidCode'));
     setBusy(true);
     try {
-      const out = await post('/api/auth/otp-verify', { channel: sent.channel, destination: sent.destination, code: digits, ...(name.trim() ? { name: name.trim() } : {}) });
+      const out = await post('/api/auth/otp-verify', { channel: 'email', destination: sent.destination, code: digits, ...(name.trim() ? { name: name.trim() } : {}) });
       await finish(out.isNewUser);
     } catch (err) {
       setError(failMessage(err));
@@ -131,37 +127,10 @@ export function LoginScreen() {
 
         {!sent ? (
           <form className="stack" onSubmit={requestCode} noValidate>
-            <fieldset className="segmented" style={{ alignSelf: 'center' }} aria-label={t('auth.title')}>
-              {(['email', 'sms'] as const).map((c) => (
-                <label key={c} className="segmented-item">
-                  <input type="radio" name="channel" checked={channel === c} onChange={() => (setChannel(c), setError(null))} />
-                  <span>{c === 'email' ? t('auth.useEmail') : t('auth.usePhone')}</span>
-                </label>
-              ))}
-            </fieldset>
-            {channel === 'email' ? (
-              <label className="field">
-                <span>{t('auth.email')}</span>
-                <input className="input" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-              </label>
-            ) : (
-              <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
-                <label className="field" style={{ width: '9.5rem', flex: 'none' }}>
-                  <span>{t('auth.country')}</span>
-                  <select className="select" value={dial} onChange={(e) => setDial(e.target.value)}>
-                    {COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.dial}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field" style={{ flex: 1 }}>
-                  <span>{t('auth.phone')}</span>
-                  <input className="input" type="tel" inputMode="tel" autoComplete="tel-national" required value={phone} onChange={(e) => setPhone(e.target.value)} />
-                </label>
-              </div>
-            )}
+            <label className="field">
+              <span>{t('auth.email')}</span>
+              <input className="input" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
             <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
               {busy ? t('common.loading') : t('auth.sendCode')}
             </button>

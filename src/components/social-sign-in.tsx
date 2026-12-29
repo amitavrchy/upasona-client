@@ -1,15 +1,18 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { socialProviders } from '@/lib/auth';
 import { useLocale, useT } from './locale-provider';
 
 /**
- * Google and Apple sign-in. Each button appears only when its public client ID is configured
- * (NEXT_PUBLIC_GOOGLE_CLIENT_ID, NEXT_PUBLIC_APPLE_CLIENT_ID); otherwise only the code sign-in shows.
+ * Google and Apple sign-in. Each button appears only when its public client ID is explicitly
+ * configured (NEXT_PUBLIC_GOOGLE_CLIENT_ID, NEXT_PUBLIC_APPLE_CLIENT_ID); otherwise nothing
+ * renders and the email code is the only sign-in.
  * The provider's ID token goes to the BFF, which verifies it with the API and opens the session.
  */
-const GOOGLE_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
-const APPLE_ID = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? '';
+const PROVIDERS = socialProviders({ google: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID, apple: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID });
+const GOOGLE_ID = PROVIDERS.google ?? '';
+const APPLE_ID = PROVIDERS.apple ?? '';
 const APPLE_REDIRECT = process.env.NEXT_PUBLIC_APPLE_REDIRECT_URI ?? '';
 
 type GoogleId = {

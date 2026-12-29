@@ -84,6 +84,52 @@ describe('api', () => {
   });
 });
 
+describe('silent refresh', () => {
+  const json = (status: number, body?: unknown) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  it('refreshes once for parallel 401s and retries each request', async () => {
+    vi.stubGlobal('document', { cookie: 'uc_in=1' });
+    let fresh = false;
+    let refreshes = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        calls.push({ url, init: {} });
+        if (url === '/api/auth/refresh') {
+          refreshes++;
+          await new Promise((r) => setTimeout(r, 5));
+          fresh = true;
+          return new Response(null, { status: 204 });
+        }
+        return fresh ? json(200, { url }) : json(401, { message: 'Unauthorized' });
+      }),
+    );
+    const out = await Promise.all([api('/me'), api('/sync'), api('/bookmarks')]);
+    expect(out).toEqual([{ url: '/api/proxy/me' }, { url: '/api/proxy/sync' }, { url: '/api/proxy/bookmarks' }]);
+    expect(refreshes).toBe(1);
+  });
+
+  it('ends the session only when the refresh is refused', async () => {
+    vi.stubGlobal('document', { cookie: 'uc_in=1' });
+    const ended = vi.fn();
+    configureApi({ onSessionEnded: ended });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/api/auth/refresh' ? json(503, {}) : json(401, { message: 'Unauthorized' }))));
+    await expect(api('/me')).rejects.toMatchObject({ status: 401 });
+    expect(ended).not.toHaveBeenCalled();
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/api/auth/refresh' ? json(401, { errorCode: 'session_ended' }) : json(401, { message: 'Unauthorized' }))));
+    await expect(api('/me')).rejects.toMatchObject({ errorCode: 'session_ended' });
+    expect(ended).toHaveBeenCalledOnce();
+  });
+
+  it('does not refresh for guests', async () => {
+    vi.stubGlobal('document', { cookie: '' });
+    const f = respond(401, { message: 'Sign in' });
+    vi.stubGlobal('fetch', f);
+    await expect(api('/me')).rejects.toMatchObject({ status: 401 });
+    expect(f).toHaveBeenCalledOnce();
+  });
+});
+
 describe('typed call', () => {
   it('fills path params and passes query', async () => {
     vi.stubGlobal('fetch', respond(200, { id: 'v1' }));
