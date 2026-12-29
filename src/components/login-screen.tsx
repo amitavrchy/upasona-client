@@ -9,7 +9,7 @@ import { COUNTRIES, isEmail, maskDestination, safeNext, toE164 } from '@/lib/aut
 import { LanguageSelect } from './language-select';
 import { useT } from './locale-provider';
 import { notifySessionChanged } from './session';
-import { OrgMark, PoweredBy } from './site';
+import { LegalLinks, OrgMark, PoweredBy } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { ThemeToggle } from './theme-toggle';
 
@@ -206,9 +206,16 @@ export function LoginScreen() {
 
         <SocialSignIn onSignedIn={finish} onError={(m) => setError(m ?? t('auth.providerFailed'))} />
 
+        <p className="muted small" style={{ textAlign: 'center' }}>
+          {t('legal.agree')}
+        </p>
+
         <OrgMark className="login-org" />
       </main>
-      <PoweredBy />
+      <footer className="login-foot stack" style={{ gap: 8 }}>
+        <LegalLinks />
+        <PoweredBy />
+      </footer>
     </div>
   );
 }

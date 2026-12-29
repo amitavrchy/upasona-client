@@ -1,13 +1,15 @@
 import { cookies } from 'next/headers';
 import { type NextRequest } from 'next/server';
 import { API_URL, COOKIE, clearSession, refreshSession } from '@/lib/session';
+import { isStaffApiRoute } from '@/lib/staff';
 import { visitorIpHeaders } from '@/lib/visitor-ip';
 
 /**
  * Backend-for-frontend: forwards /api/proxy/<path> to the API with the access token from
  * the httpOnly cookie, refreshing once on 401. Guests pass through without a token (the API
- * serves public content and answers 401 for account routes). Staff-only and auth routes
- * are not reachable from here. Response bodies stream, so chat SSE arrives as it is written.
+ * serves public content and answers 401 for account routes). Auth routes and the admin API
+ * are not reachable from here, except the few staff tools the mobile app also has (the API
+ * still checks the caller's role). Response bodies stream, so chat SSE arrives as it is written.
  */
 const BLOCKED = [/^admin(\/|$)/, /^auth(\/|$)/, /^analytics\/(overview|engagement|funnels|history|popular)/, /^docs/, /^(health|ready)$/];
 
@@ -35,7 +37,7 @@ async function forward(request: NextRequest, path: string, token: string | undef
 
 async function handle(request: NextRequest, ctx: RouteContext<'/api/proxy/[...path]'>) {
   const path = (await ctx.params).path.map(encodeURIComponent).join('/');
-  if (BLOCKED.some((re) => re.test(path))) return Response.json({ statusCode: 404, message: 'Not found' }, { status: 404 });
+  if (BLOCKED.some((re) => re.test(path)) && !isStaffApiRoute(request.method, path)) return Response.json({ statusCode: 404, message: 'Not found' }, { status: 404 });
   const jar = await cookies();
   const hadSession = jar.has(COOKIE.refresh);
   let token = jar.get(COOKIE.access)?.value;

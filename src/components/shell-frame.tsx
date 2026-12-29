@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
-import { loginUrl } from '@/lib/gate';
+import { isPublicPath, loginUrl } from '@/lib/gate';
 import { api } from '@/lib/api';
 import { AppShell } from './app-shell';
 import { MiniPlayer } from './audio/mini-player';
@@ -20,12 +20,15 @@ export const INBOX_KEY = ['inbox'] as const;
 /**
  * The proxy sends signed-out visitors to /login before a page renders; this covers a session
  * that ends while the app is open (sign-out, expiry, or a page served from the offline cache).
+ * Legal pages and shared links stay open to everyone.
  */
 function useSignInGate() {
   const hydrated = useHydrated();
   const flag = useSessionFlag();
   const router = useRouter();
-  const out = hydrated && !flag;
+  // Read after hydration only (usePathname would block prerendering dynamic routes); the proxy
+  // re-checks every navigation anyway.
+  const out = hydrated && !flag && !isPublicPath(window.location.pathname);
   useEffect(() => {
     if (out) router.replace(loginUrl(window.location.pathname, window.location.search));
   }, [out, router]);

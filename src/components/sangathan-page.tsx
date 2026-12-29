@@ -10,6 +10,7 @@ import { safeUrl, siteLinks } from '@/lib/site';
 import { AppealList, useMyMembership } from './community/membership';
 import { FeedRow, useEventRows } from './home/sections';
 import { Icon } from './icons';
+import { StaffLinks } from './manage/staff';
 import { useFormat, useLocale, useT } from './locale-provider';
 import { useSession } from './session';
 import { BlockHead, ContactLines, SocialLinks, useSite } from './site';
@@ -123,6 +124,7 @@ export function SangathanPage() {
               ))}
             </div>
           </section>
+          <StaffLinks />
           <section aria-labelledby="sg-ev-h">
             <BlockHead id="sg-ev-h" title={t('sangathan.upcoming')} href="/events" more={t('common.more')} />
             {events.length ? (

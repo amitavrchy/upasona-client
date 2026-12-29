@@ -333,6 +333,11 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .foot-nav a, .social-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-2); text-decoration: none; }
 .foot-nav a:hover, .social-links a:hover { color: var(--accent); text-decoration: underline; }
 .contact-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-style: normal; color: var(--ink-2); }
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; font-size: 0.9rem; }
+.legal-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-2); }
+.legal-links a:hover { color: var(--accent); }
+.legal h2 { font-size: 1.15rem; }
+.legal ul { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 6px; }
 .powered-by { text-align: center; font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
 .powered-by a { color: inherit; }
 .foot-line { width: min(70rem, 100% - 32px); margin: 24px auto 0; padding-top: 16px; border-top: 1px solid var(--line-strong); }
