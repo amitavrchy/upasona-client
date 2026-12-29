@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { type NextRequest } from 'next/server';
 import { API_URL, COOKIE, clearSession, refreshSession } from '@/lib/session';
+import { visitorIpHeaders } from '@/lib/visitor-ip';
 
 /**
  * Backend-for-frontend: forwards /api/proxy/<path> to the API with the access token from
@@ -19,8 +20,8 @@ async function forward(request: NextRequest, path: string, token: string | undef
     if (v) headers.set(h, v);
   }
   if (token) headers.set('authorization', `Bearer ${token}`);
-  const fwd = request.headers.get('x-forwarded-for');
-  if (fwd) headers.set('x-forwarded-for', fwd);
+  // The visitor's address, so the API's per-visitor rate limits see them and not this server.
+  for (const [k, v] of Object.entries(visitorIpHeaders(request.headers))) headers.set(k, v);
   const hasBody = !['GET', 'HEAD'].includes(request.method);
   return fetch(url, {
     method: request.method,

@@ -51,7 +51,8 @@ export function notifySessionChanged() {
   window.dispatchEvent(new Event(EVENT));
 }
 
-const useSessionFlag = () => useSyncExternalStore(subscribe, () => hasSessionFlag(document.cookie), () => false);
+/** The readable session cookie flag (cleared together with the httpOnly tokens). */
+export const useSessionFlag = () => useSyncExternalStore(subscribe, () => hasSessionFlag(document.cookie), () => false);
 
 export const ME_KEY = ['me'] as const;
 
@@ -91,7 +92,7 @@ export function useSignOut() {
       await del(PERSIST_KEY).catch(() => undefined);
       clearCachedPages();
       notifySessionChanged();
-      router.replace('/');
+      router.replace('/login');
     },
     [qc, router],
   );

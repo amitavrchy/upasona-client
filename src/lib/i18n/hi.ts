@@ -2,7 +2,7 @@ import type { Messages } from './en';
 
 /** हिन्दी */
 export const hi: Messages = {
-  'app.name': 'उपासना',
+  'app.name': 'Daily Vedic Life',
   'app.tagline': 'रोज़ की साधना, सहेजकर',
 
   'nav.today': 'आज',
@@ -60,8 +60,8 @@ export const hi: Messages = {
   'common.yes': 'हाँ',
   'common.no': 'नहीं',
 
-  'auth.title': 'उपासना में साइन इन करें',
-  'auth.subtitle': 'हम एक बार का कोड भेजते हैं। कोई पासवर्ड याद रखने की ज़रूरत नहीं।',
+  'auth.title': 'साइन इन करें या नया खाता बनाएं',
+  'auth.subtitle': 'अपना ईमेल या फ़ोन नंबर दें, हम एक बार का कोड भेजेंगे। नए हैं? उसी कोड से आपका Daily Vedic Life खाता बन जाएगा, कोई पासवर्ड नहीं चाहिए।',
   'auth.email': 'ईमेल',
   'auth.phone': 'फ़ोन नंबर',
   'auth.useEmail': 'ईमेल से',
@@ -69,7 +69,7 @@ export const hi: Messages = {
   'auth.sendCode': 'कोड भेजें',
   'auth.code': 'कोड',
   'auth.codeSent': '{to} पर भेजा गया 6 अंकों का कोड डालें।',
-  'auth.verify': 'साइन इन',
+  'auth.verify': 'सत्यापित करें और आगे बढ़ें',
   'auth.name': 'आपका नाम',
   'auth.google': 'Google से जारी रखें',
   'auth.apple': 'Apple से जारी रखें',
@@ -151,7 +151,7 @@ export const hi: Messages = {
   'upasona.preReminder': '10 मिनट पहले याद दिलाएँ',
   'upasona.snooze': 'स्नूज़ की अवधि (मिनट)',
   'upasona.missedNudge': 'सत्र छूटने पर हल्का-सा याद दिलाएँ',
-  'upasona.webAlarmNote': 'ब्राउज़र में रिमाइंडर पुश सूचना के रूप में आते हैं। फ़ोन लॉक होने पर भी बजने वाले सटीक अलार्म के लिए उपासना ऐप चाहिए।',
+  'upasona.webAlarmNote': 'ब्राउज़र में रिमाइंडर पुश सूचना के रूप में आते हैं। फ़ोन लॉक होने पर भी बजने वाले सटीक अलार्म के लिए Daily Vedic Life ऐप चाहिए।',
   'upasona.nudge': 'एक हल्का-सा रिमाइंडर',
 
   'pranayam.title': 'प्राणायाम',
@@ -704,7 +704,7 @@ export const hi: Messages = {
   'profile.language': 'भाषा',
   'profile.notifications': 'सूचनाएँ',
   'profile.privacy': 'निजता और डेटा',
-  'profile.analytics': 'उपासना को बेहतर बनाने के लिए गुमनाम उपयोग डेटा साझा करें',
+  'profile.analytics': 'Daily Vedic Life को बेहतर बनाने के लिए गुमनाम उपयोग डेटा साझा करें',
   'profile.export': 'मेरा डेटा डाउनलोड करें',
   'profile.exportRequested': 'आपका एक्सपोर्ट तैयार हो रहा है। तैयार होने पर नीचे दिखेगा।',
   'profile.delete': 'मेरा खाता हटाएँ',
@@ -741,7 +741,7 @@ export const hi: Messages = {
   'inbox.title': 'संदेश',
   'inbox.empty': 'अभी कोई सूचना नहीं।',
 
-  'consent.title': 'उपासना को बेहतर बनाने में मदद करेंगे?',
+  'consent.title': 'Daily Vedic Life को बेहतर बनाने में मदद करेंगे?',
   'consent.body': 'गुमनाम उपयोग डेटा साझा करें, जैसे कौन-सी स्क्रीन खोली गईं। आपकी साधना का डेटा और डायरी कभी शामिल नहीं होते।',
   'consent.accept': 'उपयोग डेटा साझा करें',
   'consent.decline': 'नहीं, धन्यवाद',
@@ -796,7 +796,7 @@ export const hi: Messages = {
   'profile.export.pending': 'तैयार हो रही है…',
   'profile.export.ready': 'तैयार',
   'profile.export.failed': 'विफल। फिर से अनुरोध करें।',
-  'profile.exportHelp': 'उपासना आपके बारे में जो कुछ रखता है, सब एक zip फ़ाइल में।',
+  'profile.exportHelp': 'Daily Vedic Life आपके बारे में जो कुछ रखता है, सब एक zip फ़ाइल में।',
   'profile.deleteHelp': 'सभी डिवाइस से आपका खाता, साधना का इतिहास, जर्नल और पसंदीदा मिट जाएंगे। इसे वापस नहीं किया जा सकता।',
   'profile.deleteFinal': 'हमेशा के लिए मिटाएं',
   'profile.deleteWord': 'DELETE लिखें',
@@ -819,7 +819,7 @@ export const hi: Messages = {
   'notif.daily': 'दैनिक रिमाइंडर',
   'notif.browser': 'यह ब्राउज़र',
   'notif.unsupported': 'इस ब्राउज़र में सूचनाएं नहीं आ सकतीं। इनबॉक्स में वे दिखेंगी।',
-  'notif.browserOffHelp': 'उपासना बंद होने पर भी यहां रिमाइंडर पाएं।',
+  'notif.browserOffHelp': 'Daily Vedic Life बंद होने पर भी यहां रिमाइंडर पाएं।',
   'notif.disableBrowser': 'इस ब्राउज़र में बंद करें',
   'upasona.subtitle': 'सुबह-शाम की साधना, रिमाइंडर और आपकी प्रगति',
   'upasona.undo': 'पूर्ववत करें',
@@ -1182,4 +1182,10 @@ export const hi: Messages = {
   'sangathan.follow': 'हमसे जुड़े रहें',
   'sangathan.website': 'वेबसाइट',
   'footer.sections': 'विभाग',
+  'app.by': 'बांग्लादेश अग्निवीर की प्रस्तुति',
+  'org.name': 'बांग्लादेश अग्निवीर',
+  'org.tagline': 'সত্য প্রকাশে নির্ভীক সৈনিক',
+  'org.logoAlt': 'बांग्लादेश अग्निवीर का लोगो',
+  'auth.eyebrow': 'लॉगिन / साइन अप',
+  'auth.required': 'Daily Vedic Life इस्तेमाल करने के लिए साइन इन या साइन अप करें।',
 };

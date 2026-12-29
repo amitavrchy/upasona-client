@@ -1,6 +1,6 @@
 /** English UI strings: the key set every other locale must cover. */
 export const en = {
-  'app.name': 'Upasona',
+  'app.name': 'Daily Vedic Life',
   'app.tagline': 'Daily practice, gently kept',
 
   'nav.today': 'Today',
@@ -58,8 +58,8 @@ export const en = {
   'common.yes': 'Yes',
   'common.no': 'No',
 
-  'auth.title': 'Sign in to Upasona',
-  'auth.subtitle': 'We send a one-time code. No password to remember.',
+  'auth.title': 'Sign in or create your account',
+  'auth.subtitle': 'Enter your email or phone and we send a one-time code. New here? The same code creates your Daily Vedic Life account, no password needed.',
   'auth.email': 'Email',
   'auth.phone': 'Phone number',
   'auth.useEmail': 'Use email',
@@ -67,7 +67,7 @@ export const en = {
   'auth.sendCode': 'Send code',
   'auth.code': 'Code',
   'auth.codeSent': 'Enter the 6-digit code sent to {to}.',
-  'auth.verify': 'Sign in',
+  'auth.verify': 'Verify and continue',
   'auth.name': 'Your name',
   'auth.google': 'Continue with Google',
   'auth.apple': 'Continue with Apple',
@@ -149,7 +149,7 @@ export const en = {
   'upasona.preReminder': 'Remind me 10 minutes before',
   'upasona.snooze': 'Snooze length (minutes)',
   'upasona.missedNudge': 'Gentle nudge if I miss a session',
-  'upasona.webAlarmNote': 'In the browser, reminders arrive as push notifications. Exact alarms that ring when the phone is locked need the Upasona app.',
+  'upasona.webAlarmNote': 'In the browser, reminders arrive as push notifications. Exact alarms that ring when the phone is locked need the Daily Vedic Life app.',
   'upasona.nudge': 'A gentle reminder',
 
   'pranayam.title': 'Pranayam',
@@ -702,7 +702,7 @@ export const en = {
   'profile.language': 'Language',
   'profile.notifications': 'Notifications',
   'profile.privacy': 'Privacy and data',
-  'profile.analytics': 'Share anonymous usage data to help improve Upasona',
+  'profile.analytics': 'Share anonymous usage data to help improve Daily Vedic Life',
   'profile.export': 'Download my data',
   'profile.exportRequested': 'Your export is being prepared. It appears below when ready.',
   'profile.delete': 'Delete my account',
@@ -739,7 +739,7 @@ export const en = {
   'inbox.title': 'Inbox',
   'inbox.empty': 'No notifications yet.',
 
-  'consent.title': 'Help improve Upasona?',
+  'consent.title': 'Help improve Daily Vedic Life?',
   'consent.body': 'Share anonymous usage data such as which screens are opened. Your practice data and journal are never included.',
   'consent.accept': 'Share usage data',
   'consent.decline': 'No thanks',
@@ -794,7 +794,7 @@ export const en = {
   'profile.export.pending': 'Preparing…',
   'profile.export.ready': 'Ready',
   'profile.export.failed': 'Failed. Request a new one.',
-  'profile.exportHelp': 'A zip file with everything Upasona stores about you.',
+  'profile.exportHelp': 'A zip file with everything Daily Vedic Life stores about you.',
   'profile.deleteHelp': 'Deletes your account, practice history, journal and favorites on every device. This cannot be undone.',
   'profile.deleteFinal': 'Delete permanently',
   'profile.deleteWord': 'Type DELETE',
@@ -817,7 +817,7 @@ export const en = {
   'notif.daily': 'Daily reminders',
   'notif.browser': 'This browser',
   'notif.unsupported': 'This browser cannot receive notifications. Your inbox still shows them.',
-  'notif.browserOffHelp': 'Get reminders here even when Upasona is closed.',
+  'notif.browserOffHelp': 'Get reminders here even when Daily Vedic Life is closed.',
   'notif.disableBrowser': 'Turn off in this browser',
   'upasona.subtitle': 'Morning and evening practice, reminders and your progress',
   'upasona.undo': 'Undo',
@@ -1180,6 +1180,12 @@ export const en = {
   'sangathan.follow': 'Follow us',
   'sangathan.website': 'Website',
   'footer.sections': 'Sections',
+  'app.by': 'by Bangladesh Agniveer',
+  'org.name': 'Bangladesh Agniveer',
+  'org.tagline': 'Fearless Knights of Truth',
+  'org.logoAlt': 'Bangladesh Agniveer logo',
+  'auth.eyebrow': 'Login / Sign up',
+  'auth.required': 'Sign in or sign up to use Daily Vedic Life.',
 } as const;
 
 export type MessageKey = keyof typeof en;

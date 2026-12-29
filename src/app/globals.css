@@ -44,6 +44,8 @@
   --sticky-h: var(--top-h);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --content-w: 44rem;
+  /* Desktop: every page, the masthead, nav and footer use 80% of the viewport, centred. */
+  --site-w: 80vw;
   --text-base: 16px;
 }
 
@@ -271,6 +273,13 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 1.05rem; flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .brand-text small { display: none; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+.brand-logo { width: 32px; height: 32px; border-radius: 8px; flex: none; display: block; }
+.org-mark { display: flex; align-items: center; gap: 12px; color: var(--ink-2); text-decoration: none; }
+.org-mark img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; background: #fff; }
+.org-mark strong { display: block; color: var(--ink); }
+.org-mark small { display: block; font-size: 0.85rem; color: var(--muted); }
+.login-org { justify-content: center; text-align: left; padding-top: 4px; border-top: 1px solid var(--line); }
+.login-eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
 .head-date { display: none; }
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 
@@ -304,6 +313,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
   .head-date { display: block; color: var(--muted); font-size: 0.9rem; }
   .masthead .brand { font-size: 1.5rem; }
   .masthead .brand-mark { width: 46px; height: 46px; border-radius: 12px; font-size: 1.5rem; }
+  .masthead .brand-logo { width: 46px; height: 46px; border-radius: 12px; }
   .masthead .brand-text small { display: block; }
   .main-nav { display: block; position: sticky; top: 0; z-index: 30; background: var(--surface); border-block: 1px solid var(--line); }
   .main-nav .wrap { display: flex; justify-content: center; gap: 4px; }
@@ -670,3 +680,9 @@ html[data-kids] .page { padding-bottom: 32px; }
 
 /* Links inside running text must not rely on colour alone (WCAG 1.4.1). */
 :where(p, .notice, .small, .tiny) a:not(.btn, .chip) { text-decoration: underline; }
+
+/* ---- Desktop width: 80% of the viewport, centred; phones and tablets stay full width. ---- */
+@media (min-width: 900px) {
+  .wrap, .page, .page.page-wide, .player-row, .player-panel { width: var(--site-w); max-width: none; }
+  .foot-line { width: var(--site-w); }
+}

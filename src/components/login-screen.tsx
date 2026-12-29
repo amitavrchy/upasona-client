@@ -1,14 +1,15 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
+import Image from 'next/image';
+import logo from '../../public/logo.svg';
 import { COUNTRIES, isEmail, maskDestination, safeNext, toE164 } from '@/lib/auth';
 import { LanguageSelect } from './language-select';
 import { useT } from './locale-provider';
 import { notifySessionChanged } from './session';
-import { PoweredBy } from './site';
+import { OrgMark, PoweredBy } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { ThemeToggle } from './theme-toggle';
 
@@ -110,12 +111,17 @@ export function LoginScreen() {
       </div>
       <main id="main" className="login-card card stack-lg">
         <div className="stack" style={{ gap: 4, alignItems: 'center', textAlign: 'center' }}>
-          <span className="brand-mark" style={{ width: 48, height: 48, fontSize: '1.5rem', borderRadius: 14 }} aria-hidden="true">
-            ॐ
-          </span>
+          <Image src={logo} alt="" width={64} height={64} style={{ borderRadius: 16 }} unoptimized preload />
+          <p className="brand-text" style={{ fontWeight: 700, fontSize: '1.25rem', alignItems: 'center' }}>
+            {t('app.name')}
+            <small style={{ display: 'block' }}>{t('app.by')}</small>
+          </p>
+          <span className="login-eyebrow">{t('auth.eyebrow')}</span>
           <h1>{t('auth.title')}</h1>
           <p className="muted">{t('auth.subtitle')}</p>
         </div>
+
+        {params.get('next') && !sent ? <p className="notice">{t('auth.required')}</p> : null}
 
         {error ? (
           <div className="notice notice-error" role="alert">
@@ -200,9 +206,7 @@ export function LoginScreen() {
 
         <SocialSignIn onSignedIn={finish} onError={(m) => setError(m ?? t('auth.providerFailed'))} />
 
-        <Link href={next} className="btn btn-ghost btn-block">
-          {t('auth.guest')}
-        </Link>
+        <OrgMark className="login-org" />
       </main>
       <PoweredBy />
     </div>

@@ -5,6 +5,7 @@ type Cookie = { value: string; opts?: Record<string, unknown> };
 const jar = new Map<string, Cookie>();
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({
+  headers: async () => new Headers({ 'x-forwarded-for': '203.0.113.9' }),
   cookies: async () => ({
     get: (n: string) => (jar.has(n) ? { name: n, value: jar.get(n)!.value } : undefined),
     has: (n: string) => jar.has(n),
