@@ -1,9 +1,9 @@
-/* Upasona service worker: offline shell, static asset cache and the offline fallback page.
+/* Daily Vedic Life service worker: offline shell, static asset cache and the offline fallback page.
  * API responses are never cached here (they carry account data); React Query keeps the last
  * good data in IndexedDB instead. Audio and books saved for offline live in the
  * "upasona-media" cache, written by the app and served from here. Pictures already seen are
  * kept too and shown again when there is no internet. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `upasona-shell-${VERSION}`;
 const STATIC = `upasona-static-${VERSION}`;
 const PAGES = `upasona-pages-${VERSION}`;
@@ -169,7 +169,7 @@ self.addEventListener('push', (event) => {
   }
   const n = payload.notification || {};
   const data = payload.data || {};
-  const title = n.title || data.title || 'Upasona';
+  const title = n.title || data.title || 'Daily Vedic Life';
   event.waitUntil(
     (async () => {
       // Tell open tabs so the inbox badge refreshes.

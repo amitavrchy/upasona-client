@@ -1,8 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import Image from 'next/image';
 import Link from 'next/link';
+import orgLogo from '../../public/agniveer-logo.jpg';
 import { api } from '@/lib/api';
+import { BRAND } from '@/lib/brand';
 import { pick } from '@/lib/i18n';
 import { PRIMARY_NAV } from '@/lib/nav';
 import { LINK_NAMES, safeUrl, siteLinks, siteOf, type SangathanProfile } from '@/lib/site';
@@ -66,6 +69,21 @@ export function ContactLines({ profile }: { profile: SangathanProfile }) {
   );
 }
 
+/** Bangladesh Agniveer's logo, name and tagline: the organisation behind Daily Vedic Life. */
+export function OrgMark({ className = '' }: { className?: string }) {
+  const t = useT();
+  const locale = useLocale();
+  return (
+    <a href={BRAND.orgUrl} target="_blank" rel="noopener noreferrer" className={`org-mark ${className}`}>
+      <Image src={orgLogo} alt={t('org.logoAlt')} width={48} height={48} unoptimized />
+      <span>
+        <strong>{t('org.name')}</strong>
+        <small lang={locale === 'hi' ? 'bn' : undefined}>{t('org.tagline')}</small>
+      </span>
+    </a>
+  );
+}
+
 /** Foot of every page: who runs this, the sections, how to reach them, and the powered-by line. */
 export function SiteFooter() {
   const t = useT();
@@ -74,13 +92,18 @@ export function SiteFooter() {
   return (
     <footer className="site-foot">
       <div className="wrap foot-cols">
-        {sangathan ? (
-          <section className="foot-about">
-            <h2>{pick(sangathan.name, locale)}</h2>
-            <p>{pick(sangathan.mission, locale) || pick(sangathan.tagline, locale)}</p>
-            <ContactLines profile={sangathan} />
-          </section>
-        ) : null}
+        <section className="foot-about stack" style={{ gap: 8 }}>
+          <h2>
+            {t('app.name')} <small className="muted">{t('app.by')}</small>
+          </h2>
+          <OrgMark />
+          {sangathan ? (
+            <>
+              <p>{pick(sangathan.mission, locale) || pick(sangathan.tagline, locale)}</p>
+              <ContactLines profile={sangathan} />
+            </>
+          ) : null}
+        </section>
         <nav className="foot-nav" aria-label={t('footer.sections')}>
           <h2>{t('footer.sections')}</h2>
           <ul>

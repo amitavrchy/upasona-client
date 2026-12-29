@@ -1,5 +1,6 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { visitorIpHeaders } from './visitor-ip';
 
 /** Backend base URL, server-side only (the browser talks to /api/proxy). */
 export const API_URL = (process.env.UPASONA_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -31,6 +32,11 @@ export async function clearSession() {
   for (const name of Object.values(COOKIE)) jar.delete(name);
 }
 
+/** X-Forwarded-For / X-Real-IP of the request being handled, for calls to the API. */
+export async function visitorHeaders() {
+  return visitorIpHeaders(await headers());
+}
+
 /** Exchange the refresh cookie for a new pair; null when the session is over. */
 export async function refreshSession(): Promise<string | null> {
   const jar = await cookies();
@@ -38,7 +44,7 @@ export async function refreshSession(): Promise<string | null> {
   if (!refreshToken) return null;
   const res = await fetch(`${API_URL}/auth/refresh`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await visitorHeaders()) },
     body: JSON.stringify({ refreshToken }),
     cache: 'no-store',
   });
@@ -55,7 +61,7 @@ export async function refreshSession(): Promise<string | null> {
 export async function signInWith(path: string, request: Request) {
   const res = await fetch(`${API_URL}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': request.headers.get('x-forwarded-for') ?? '' },
+    headers: { 'Content-Type': 'application/json', ...visitorIpHeaders(request.headers) },
     body: await request.text(),
     cache: 'no-store',
   });

@@ -18,11 +18,12 @@ describe('catalogs', () => {
   });
 
   it('writes Hindi in Devanagari and Bangla in Bengali script', () => {
-    const letters = (s: string) => /\p{L}/u.test(s.replace(/\{\w+\}|XP|DELETE|Google|Apple/g, ''));
+    const letters = (s: string) => /\p{L}/u.test(s.replace(/\{\w+\}|XP|DELETE|Google|Apple|Daily Vedic Life/g, ''));
     for (const k of keys) {
       const h = hi[k as keyof typeof hi];
       const b = bn[k as keyof typeof bn];
-      if (letters(h)) expect(h, k).toMatch(/\p{Script=Devanagari}/u);
+      // Bangladesh Agniveer has no Hindi tagline, so Hindi shows the Bangla original.
+      if (letters(h) && k !== 'org.tagline') expect(h, k).toMatch(/\p{Script=Devanagari}/u);
       if (letters(b)) expect(b, k).toMatch(/\p{Script=Bengali}/u);
     }
   });

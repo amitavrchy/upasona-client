@@ -44,6 +44,8 @@
   --sticky-h: var(--top-h);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --content-w: 44rem;
+  /* Desktop: every page, the masthead, nav and footer use 80% of the viewport, centred. */
+  --site-w: 80vw;
   --text-base: 16px;
 }
 
@@ -271,6 +273,13 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 1.05rem; flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .brand-text small { display: none; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+.brand-logo { width: 32px; height: 32px; border-radius: 8px; flex: none; display: block; }
+.org-mark { display: flex; align-items: center; gap: 12px; color: var(--ink-2); text-decoration: none; }
+.org-mark img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; background: #fff; }
+.org-mark strong { display: block; color: var(--ink); }
+.org-mark small { display: block; font-size: 0.85rem; color: var(--muted); }
+.login-org { justify-content: center; text-align: left; padding-top: 4px; border-top: 1px solid var(--line); }
+.login-eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
 .head-date { display: none; }
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 
@@ -304,6 +313,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
   .head-date { display: block; color: var(--muted); font-size: 0.9rem; }
   .masthead .brand { font-size: 1.5rem; }
   .masthead .brand-mark { width: 46px; height: 46px; border-radius: 12px; font-size: 1.5rem; }
+  .masthead .brand-logo { width: 46px; height: 46px; border-radius: 12px; }
   .masthead .brand-text small { display: block; }
   .main-nav { display: block; position: sticky; top: 0; z-index: 30; background: var(--surface); border-block: 1px solid var(--line); }
   .main-nav .wrap { display: flex; justify-content: center; gap: 4px; }
@@ -670,3 +680,29 @@ html[data-kids] .page { padding-bottom: 32px; }
 
 /* Links inside running text must not rely on colour alone (WCAG 1.4.1). */
 :where(p, .notice, .small, .tiny) a:not(.btn, .chip) { text-decoration: underline; }
+
+/* ---- Desktop width: 80% of the viewport, centred; phones and tablets stay full width. ---- */
+@media (min-width: 900px) {
+  .wrap, .page, .page.page-wide, .player-row, .player-panel { width: var(--site-w); max-width: none; }
+  .foot-line { width: var(--site-w); }
+}
+
+/* ---- Daily conduct tracker ---- */
+.ct-grid { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.ct-grid th { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.ct-day { width: 100%; aspect-ratio: 1; max-height: 56px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.ct-day:disabled { opacity: 0.45; cursor: default; }
+.ct-day[aria-current='date'] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ct-1 { background: color-mix(in srgb, #e0a526 35%, var(--surface)); }
+.ct-2 { background: color-mix(in srgb, #e0a526 70%, var(--surface)); }
+.ct-3 { background: #3f8a4f; color: #fff; }
+.ct-ring { --p: 0%; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex: none; background: conic-gradient(var(--accent) var(--p), var(--surface-3) 0); }
+.ct-ring span { width: 50px; height: 50px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; }
+.ct-check { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+
+/* ---- Onusthan invitations and programme ---- */
+.invite-card { border: 1.5px solid color-mix(in srgb, #c9971f 70%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface)); }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--accent-soft); display: flex; flex-direction: column; gap: 14px; }
+.timeline li { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.timeline li::before { content: ''; position: absolute; left: -25px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.timeline-time { font-size: 0.8rem; font-weight: 700; color: var(--accent); }

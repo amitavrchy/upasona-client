@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { HUBS } from '@/lib/nav';
 import { Feed, Headlines, HeroMosaic, PanjikaWidget, PrinciplesBanner, Shortcuts, Vedavani } from './home/sections';
+import { ConductCard } from './conduct/page';
+import { MyInvites } from './community/onusthan';
 import { Icon } from './icons';
 import { useFormat, useT } from './locale-provider';
 import { MembershipCard } from './sangathan-page';
@@ -48,6 +50,7 @@ export function TodayPage() {
             </header>
             <TodaySlots compact />
           </section>
+          <MyInvites limit={3} />
           <section aria-labelledby="practice-h">
             <BlockHead id="practice-h" title={t('nav.practice')} href="/practice" more={t('common.more')} />
             <div className="grid-cards grid-pairs">
@@ -64,6 +67,7 @@ export function TodayPage() {
           <Feed />
         </div>
         <aside className="col-side" aria-label={t('home.shortcuts')}>
+          <ConductCard />
           <PanjikaWidget />
           <section aria-labelledby="home-member-h">
             <BlockHead id="home-member-h" title={t('sangathan.title')} href="/sangathan" more={t('common.open')} />

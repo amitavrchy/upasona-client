@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useRef, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import Image from 'next/image';
+import logo from '../../public/logo.svg';
 import { activeNav, ACCOUNT_NAV, BOTTOM_NAV, bottomKey, HUBS, PRIMARY_NAV, type NavItem } from '@/lib/nav';
 import { Icon } from './icons';
 import { useFormat, useT } from './locale-provider';
@@ -27,12 +29,10 @@ function Brand() {
   const t = useT();
   return (
     <Link href="/" className="brand">
-      <span className="brand-mark" aria-hidden="true">
-        ॐ
-      </span>
+      <Image src={logo} alt="" className="brand-logo" width={46} height={46} unoptimized />
       <span className="brand-text">
         {t('app.name')}
-        <small>{t('app.tagline')}</small>
+        <small>{t('app.by')}</small>
       </span>
     </Link>
   );

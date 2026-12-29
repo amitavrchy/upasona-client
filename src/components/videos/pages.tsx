@@ -71,11 +71,12 @@ function Grid({ items }: { items: Video[] }) {
   );
 }
 
-export function VideosHome() {
+/** `initial` comes from /videos?category= (e.g. the Sadhay classes entry). */
+export function VideosHome({ initial = '' }: { initial?: VideoCategory | '' }) {
   const t = useT();
   const hydrated = useHydrated();
   const { signedIn } = useSession();
-  const [category, setCategory] = useState<VideoCategory | ''>('');
+  const [category, setCategory] = useState<VideoCategory | ''>(initial);
   const [q, setQ] = useState('');
   const term = useDeferredValue(q.trim().length >= 2 ? q.trim() : '');
   const cats = useQuery({ queryKey: ['videos', 'categories'], queryFn: () => api<{ category: VideoCategory; count: number }[]>('/videos/categories'), staleTime: 30 * 60_000 });

@@ -22,7 +22,7 @@ export type DailyMantra = {
   sourceName?: string | null;
 };
 export type Motivation = { id: string; kind: string; body: Partial<LocalizedText>; author: string | null; imageUrl: string | null; attribution?: string | null };
-export type DailyToday = { date: string; mantra: DailyMantra | null; motivation: Motivation | null };
+export type DailyToday = { date: string; mantra: DailyMantra | null; nightMantra?: DailyMantra | null; motivation: Motivation | null };
 
 export const dailyKey = (date?: string) => ['public', 'daily', date ?? 'today'] as const;
 
@@ -86,6 +86,35 @@ export function DailyMantraCard() {
   );
 }
 
+function MantraBlock({ m, date, id, title }: { m: DailyMantra; date: string; id: string; title: string }) {
+  const t = useT();
+  const locale = useLocale();
+  return (
+    <article className="card stack daily-widget" aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`} className="eyebrow">
+        {title}
+      </h2>
+      <p lang="sa" className="sanskrit" style={{ fontSize: '1.45rem', margin: 0, whiteSpace: 'pre-line' }}>
+        {m.sanskrit}
+      </p>
+      <div className="row" style={{ gap: 2 }}>
+        <ReadAloud id={`${id}:${date}`} text={m.sanskrit} lang="sa" />
+      </div>
+      {m.transliteration ? <p className="muted" style={{ margin: 0 }}>{pick(m.transliteration, locale)}</p> : null}
+      {m.meaning ? (
+        <div className="stack" style={{ gap: 2 }}>
+          <span className="eyebrow">{t('daily.meaning')}</span>
+          <p style={{ margin: 0 }}>
+            {pick(m.meaning, locale)} <ReadAloud id={`${id}-meaning:${date}`} text={pick(m.meaning, locale)} lang={locale} />
+          </p>
+        </div>
+      ) : null}
+      {m.audioUrl ? <audio controls preload="none" src={m.audioUrl} style={{ width: '100%' }} aria-label={t('daily.listen')} /> : null}
+      {m.attribution ? <p className="muted tiny" style={{ margin: 0 }}>{m.attribution}</p> : null}
+    </article>
+  );
+}
+
 /** /daily: the full mantra and thought for a day, with audio, share and day navigation. */
 export function DailyPage() {
   const t = useT();
@@ -99,7 +128,7 @@ export function DailyPage() {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     if (!q.data) return;
-    const text = shareText(q.data, locale, `${t('daily.title')} · Upasona`);
+    const text = shareText(q.data, locale, `${t('daily.title')} · ${t('app.name')}`);
     try {
       if (navigator.share) await navigator.share({ title: t('daily.title'), text });
       else {
@@ -112,6 +141,8 @@ export function DailyPage() {
     }
   };
   const d = q.data;
+  // /daily?slot=night (from the bedtime reminder) puts tonight's mantra first.
+  const night = hydrated && new URLSearchParams(window.location.search).get('slot') === 'night';
   return (
     <div className="page">
       <PageHeader title={t('daily.title')} subtitle={date ? f.date(`${date}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined} back="/" />
@@ -121,30 +152,9 @@ export function DailyPage() {
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <div className="stack-lg">
-          {d?.mantra ? (
-            <article className="card stack daily-widget" aria-labelledby="dm-h">
-              <h2 id="dm-h" className="eyebrow">
-                {t('home.mantra')}
-              </h2>
-              <p lang="sa" className="sanskrit" style={{ fontSize: '1.45rem', margin: 0, whiteSpace: 'pre-line' }}>
-                {d.mantra.sanskrit}
-              </p>
-              <div className="row" style={{ gap: 2 }}>
-                <ReadAloud id={`mantra:${d.date}`} text={d.mantra.sanskrit} lang="sa" />
-              </div>
-              {d.mantra.transliteration ? <p className="muted" style={{ margin: 0 }}>{pick(d.mantra.transliteration, locale)}</p> : null}
-              {d.mantra.meaning ? (
-                <div className="stack" style={{ gap: 2 }}>
-                  <span className="eyebrow">{t('daily.meaning')}</span>
-                  <p style={{ margin: 0 }}>
-                    {pick(d.mantra.meaning, locale)} <ReadAloud id={`meaning:${d.date}`} text={pick(d.mantra.meaning, locale)} lang={locale} />
-                  </p>
-                </div>
-              ) : null}
-              {d.mantra.audioUrl ? <audio controls preload="none" src={d.mantra.audioUrl} style={{ width: '100%' }} aria-label={t('daily.listen')} /> : null}
-              {d.mantra.attribution ? <p className="muted tiny" style={{ margin: 0 }}>{d.mantra.attribution}</p> : null}
-            </article>
-          ) : null}
+          {night && d?.nightMantra ? <MantraBlock m={d.nightMantra} date={d.date} id="dn" title={t('daily.night')} /> : null}
+          {d?.mantra ? <MantraBlock m={d.mantra} date={d.date} id="dm" title={t('home.mantra')} /> : null}
+          {!night && d?.nightMantra ? <MantraBlock m={d.nightMantra} date={d.date} id="dn" title={t('daily.night')} /> : null}
           {d?.motivation ? (
             <figure className="card stack" style={{ margin: 0 }} aria-labelledby="dt-h">
               <h2 id="dt-h" className="eyebrow">
@@ -158,7 +168,7 @@ export function DailyPage() {
               {d.motivation.author ? <figcaption className="muted">— {d.motivation.author}</figcaption> : null}
             </figure>
           ) : null}
-          {!d?.mantra && !d?.motivation ? <p className="muted">{t('daily.empty')}</p> : null}
+          {!d?.mantra && !d?.nightMantra && !d?.motivation ? <p className="muted">{t('daily.empty')}</p> : null}
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="btn" onClick={() => setPicked(addDays(date, -1))}>
               ‹ {t('daily.prev')}
